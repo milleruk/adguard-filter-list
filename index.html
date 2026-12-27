@@ -3,23 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>MillerDNS: coming soon</title>
-<meta name="description" content="MillerDNS is a set of free filter lists for AdGuard Home. Coming soon.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>MillerDNS: filter lists for AdGuard Home</title>
+<meta name="description" content="Free, tested block lists for AdGuard Home. Public preview: the lists are not available yet.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23134b63'/%3E%3Cg fill='%23f2b632'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='21' cy='11' r='3'/%3E%3Ccircle cx='11' cy='21' r='3'/%3E%3Ccircle cx='21' cy='21' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><p class="brand">MillerDNS</p></header>
-<main>
-  <div>
-    <h1>MillerDNS is coming soon</h1>
-    <p class="lead">Free filter lists for AdGuard Home that block ads and trackers on every device at home.</p>
-    <p>The lists are being tested and are not available here yet.</p>
-    <p class="existing">Already using the <a href="https://github.com/milleruk/adguard-filter-list">adguard-filter-list on GitHub</a>? It is unaffected, and you do not need to change anything.</p>
-  </div>
-  <svg class="sieve" viewBox="0 0 400 400" aria-hidden="true"><circle class="disc" cx="200" cy="200" r="198"/><circle class="hole" cx="160" cy="40" r="13"/><circle class="hole" cx="200" cy="40" r="13"/><circle class="hole" cx="240" cy="40" r="13"/><circle class="hole" cx="120" cy="80" r="13"/><circle class="hole" cx="160" cy="80" r="13"/><circle class="hole" cx="200" cy="80" r="13"/><circle class="hole" cx="240" cy="80" r="13"/><circle class="hole" cx="280" cy="80" r="13"/><circle class="hole" cx="80" cy="120" r="13"/><circle class="hole" cx="120" cy="120" r="13"/><circle class="hole" cx="160" cy="120" r="13"/><circle class="hole" cx="200" cy="120" r="13"/><circle class="hole" cx="240" cy="120" r="13"/><circle class="grain" cx="280" cy="120" r="13"/><circle class="hole" cx="320" cy="120" r="13"/><circle class="hole" cx="40" cy="160" r="13"/><circle class="hole" cx="80" cy="160" r="13"/><circle class="grain" cx="120" cy="160" r="13"/><circle class="grain" cx="160" cy="160" r="13"/><circle class="hole" cx="200" cy="160" r="13"/><circle class="hole" cx="240" cy="160" r="13"/><circle class="hole" cx="280" cy="160" r="13"/><circle class="hole" cx="320" cy="160" r="13"/><circle class="hole" cx="360" cy="160" r="13"/><circle class="hole" cx="40" cy="200" r="13"/><circle class="hole" cx="80" cy="200" r="13"/><circle class="hole" cx="120" cy="200" r="13"/><circle class="grain" cx="160" cy="200" r="13"/><circle class="hole" cx="200" cy="200" r="13"/><circle class="hole" cx="240" cy="200" r="13"/><circle class="hole" cx="280" cy="200" r="13"/><circle class="hole" cx="320" cy="200" r="13"/><circle class="hole" cx="360" cy="200" r="13"/><circle class="hole" cx="40" cy="240" r="13"/><circle class="hole" cx="80" cy="240" r="13"/><circle class="hole" cx="120" cy="240" r="13"/><circle class="hole" cx="160" cy="240" r="13"/><circle class="grain" cx="200" cy="240" r="13"/><circle class="hole" cx="240" cy="240" r="13"/><circle class="hole" cx="280" cy="240" r="13"/><circle class="hole" cx="320" cy="240" r="13"/><circle class="hole" cx="360" cy="240" r="13"/><circle class="hole" cx="80" cy="280" r="13"/><circle class="hole" cx="120" cy="280" r="13"/><circle class="hole" cx="160" cy="280" r="13"/><circle class="hole" cx="200" cy="280" r="13"/><circle class="grain" cx="240" cy="280" r="13"/><circle class="hole" cx="280" cy="280" r="13"/><circle class="hole" cx="320" cy="280" r="13"/><circle class="hole" cx="120" cy="320" r="13"/><circle class="hole" cx="160" cy="320" r="13"/><circle class="hole" cx="200" cy="320" r="13"/><circle class="hole" cx="240" cy="320" r="13"/><circle class="hole" cx="280" cy="320" r="13"/><circle class="hole" cx="160" cy="360" r="13"/><circle class="hole" cx="200" cy="360" r="13"/><circle class="hole" cx="240" cy="360" r="13"/></svg>
+<a class="skip" href="#choose">Skip to the lists</a>
+<p id="preview" class="notice">Public preview. The filter lists are not available yet, so nothing here can be installed.</p>
+<header>
+  <a class="brand" href="#top">MillerDNS</a>
+  <p id="build" class="build">Coming soon</p>
+</header>
+<main id="top">
+  <section class="intro">
+    <h1>Block ads and trackers on every device at home</h1>
+    <p>MillerDNS is a set of free filter lists for AdGuard Home. Choose one main list and add the extras you want. Look around now; you can install them when they launch.</p>
+  </section>
+  <noscript><p class="notice">This page needs JavaScript to show the lists.</p></noscript>
+  <form id="choose" class="picker" aria-label="Choose your lists">
+    <div class="choices">
+      <fieldset class="mains"><legend>Choose one main list</legend><p class="who">None of these lists is available yet.</p><div id="mains"></div></fieldset>
+      <fieldset class="extras"><legend>Add any extras</legend><p class="who">None of these lists is available yet.</p><div id="extras"></div></fieldset>
+    </div>
+    <aside class="result" aria-labelledby="yours">
+      <h2 id="yours">Your choice</h2>
+      <p id="total"></p>
+      <ul id="links"></ul>
+      <button type="button" id="copy-all" disabled>Links available at launch</button>
+      <p id="said" class="said" role="status"></p>
+    </aside>
+  </form>
+  <section>
+    <h2>What you get</h2>
+    <dl class="guide">
+      <div><dt>One main list</dt><dd>Three strengths, so you decide how much to block</dd></div>
+      <div><dt>Separate extras</dt><dd>Security, family, device and VPN blocking are your choice, never hidden in the main list</dd></div>
+      <div><dt>Checked against UK services</dt><dd>Addresses used by UK banks, shops, broadcasters and public services must stay allowed</dd></div>
+      <div><dt>No new software</dt><dd>The lists work with the AdGuard Home you already have</dd></div>
+      <div><dt>Open and private</dt><dd>The rules and code are public. This website has no trackers or cookies</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>Add them to AdGuard Home</h2>
+    <p><strong>These steps are for launch.</strong> There are no links to copy yet.</p>
+    <ol class="steps">
+      <li>Open <strong>Filters</strong>, then <strong>Blocklists</strong> (called <strong>DNS blocklists</strong> before version 1.0).</li>
+      <li>Select <strong>Add blocklist</strong>, then <strong>Add manually</strong> (or <strong>Add a custom list</strong>).</li>
+      <li>Paste a link and save. Repeat for each link.</li>
+      <li>Check that filtering is on: <strong>Settings</strong>, <strong>General</strong>, <strong>Filter requests</strong>.</li>
+    </ol>
+    <p>AdGuard Home then updates the lists by itself.</p>
+  </section>
+  <section>
+    <h2>Which lists do I need?</h2>
+    <dl class="guide">
+      <div><dt>Most homes</dt><dd>Standard and Shield</dd></div>
+      <div><dt>Homes with children</dt><dd>Standard, Shield, Family and Bypass</dd></div>
+      <div><dt>Lots of smart TVs and speakers</dt><dd>Standard, Shield and IoT</dd></div>
+      <div><dt>You like fixing things</dt><dd>Pro or Ultimate, and Shield</dd></div>
+    </dl>
+    <p>Use only one of Standard, Pro and Ultimate. Each already includes nearly everything in the one before it.</p>
+    <p>Bypass stops VPNs and iCloud Private Relay, so leave it out if anyone at home uses them, including for work.</p>
+  </section>
+  <section>
+    <h2>Something stopped working?</h2>
+    <p>After launch, this is how to find and report a site that was blocked by mistake.</p>
+    <ol class="steps">
+      <li>In AdGuard Home, open <strong>Query log</strong> and filter for blocked requests.</li>
+      <li>Use the app or site again and look for the name that was blocked at that moment.</li>
+      <li>Select <strong>Unblock</strong> next to it and try once more.</li>
+      <li>If that fixes it, report the name so it can be fixed for everyone.</li>
+    </ol>
+    <p><button type="button" disabled>Reporting opens at launch</button></p>
+  </section>
+  <section>
+    <h2>How the lists are made</h2>
+    <ol class="steps">
+      <li><strong>Collect.</strong> Rules come only from sources whose licence allows them to be shared.</li>
+      <li><strong>Reject bad downloads.</strong> A source that is broken, cut short or out of date is not used. The last good copy stands in for up to 14 days.</li>
+      <li><strong>Tidy.</strong> Duplicates and rules that do not suit AdGuard Home are removed.</li>
+      <li><strong>Protect.</strong> Everyday services are kept allowed. Exceptions that would let adverts or known threats through are dropped.</li>
+      <li><strong>Test.</strong> Every list is loaded into a real copy of AdGuard Home and checked before release.</li>
+      <li><strong>Hold back.</strong> A list that fails is not published, so you would keep the last good version.</li>
+    </ol>
+    <p>These checks test names, not apps. Tests with real phones, TVs and banking apps come next, before launch.</p>
+  </section>
+  <section>
+    <h2>All lists</h2>
+    <p class="tested" id="tested"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="All lists"><table id="lists">
+      <thead><tr><th scope="col">List</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col">Built from</th><th scope="col"><span class="vh">Link</span></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Where the rules come from</h2>
+    <p id="health"></p>
+    <p id="stats"></p>
+    <details><summary>Show every source</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
+      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><th scope="col">In the test build</th></tr></thead><tbody></tbody></table></div></details>
+  </section>
+  <section>
+    <h2>Already using the original list?</h2>
+    <p id="legacy">The adguard-filter-list on GitHub is unaffected by this preview. You do not need to change anything.</p>
+  </section>
+  <section>
+    <h2>Good to know</h2>
+    <p>Lists check whether a name should be blocked. They cannot see inside apps, so some ads will still appear. Family is a helpful filter, not a guarantee, so use it alongside your devices' own parental controls.</p>
+  </section>
 </main>
-<footer><p>MillerDNS is an independent project and is not affiliated with AdGuard.</p></footer>
+<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page has no trackers or cookies. It is hosted by GitHub, which sees your address when you visit. MillerDNS is independent and not affiliated with AdGuard.</p></footer>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,559 @@
+{
+ "schema": 1,
+ "name": "MillerDNS",
+ "live": false,
+ "preview": true,
+ "repository": "milleruk/adguard-filter-list",
+ "checked": "2026-12-27T23:02:44+00:00",
+ "run_url": "",
+ "commit": "",
+ "profiles": [
+  {
+   "id": "standard",
+   "name": "MillerDNS Standard",
+   "type": "base",
+   "description": "Blocks ads, tracking and telemetry with a low risk of breakage.",
+   "audience": "Most homes. Start here.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 318377,
+   "exceptions": 212,
+   "bytes": 7584720,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "adguard-dns",
+    "hagezi-multi"
+   ]
+  },
+  {
+   "id": "pro",
+   "name": "MillerDNS Pro",
+   "type": "base",
+   "description": "Adds stronger tracking protection. A few services may need an exception.",
+   "audience": "People happy to fix the odd problem.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 352591,
+   "exceptions": 212,
+   "bytes": 8385939,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "adguard-dns",
+    "hagezi-pro"
+   ]
+  },
+  {
+   "id": "ultimate",
+   "name": "MillerDNS Ultimate",
+   "type": "base",
+   "description": "Blocks aggressively, including error reporting and some app features.",
+   "audience": "Experienced users who expect breakage.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 419879,
+   "exceptions": 214,
+   "bytes": 9947326,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "adguard-dns",
+    "hagezi-ultimate"
+   ]
+  },
+  {
+   "id": "shield",
+   "name": "MillerDNS Shield",
+   "type": "addon",
+   "description": "Blocks malware, phishing and scam sites.",
+   "audience": "Everyone. Recommended with any main list.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 263991,
+   "exceptions": 0,
+   "bytes": 5500377,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "hagezi-tif-medium"
+   ]
+  },
+  {
+   "id": "family",
+   "name": "MillerDNS Family",
+   "type": "addon",
+   "description": "Blocks adult, gambling and dating sites together.",
+   "audience": "Homes with children.",
+   "includes": [
+    "adult",
+    "gambling",
+    "dating"
+   ],
+   "state": "not available",
+   "problem": null,
+   "rules": 432392,
+   "exceptions": 0,
+   "bytes": 8364475,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "hagezi-nsfw",
+    "hagezi-gambling-medium",
+    "shadowwhisperer-dating"
+   ]
+  },
+  {
+   "id": "adult",
+   "name": "MillerDNS Adult",
+   "type": "addon",
+   "description": "Blocks pornography and other adult sites.",
+   "audience": "Included in Family.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 313658,
+   "exceptions": 0,
+   "bytes": 5935506,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "hagezi-nsfw"
+   ]
+  },
+  {
+   "id": "gambling",
+   "name": "MillerDNS Gambling",
+   "type": "addon",
+   "description": "Blocks betting, casino and lottery sites.",
+   "audience": "Included in Family.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 117319,
+   "exceptions": 0,
+   "bytes": 2402067,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "hagezi-gambling-medium"
+   ]
+  },
+  {
+   "id": "dating",
+   "name": "MillerDNS Dating",
+   "type": "addon",
+   "description": "Blocks dating sites and apps.",
+   "audience": "Included in Family.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 1484,
+   "exceptions": 0,
+   "bytes": 28872,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "shadowwhisperer-dating"
+   ]
+  },
+  {
+   "id": "iot",
+   "name": "MillerDNS IoT",
+   "type": "addon",
+   "description": "Blocks trackers built into TVs, phones, speakers and other devices.",
+   "audience": "Homes with smart TVs or smart speakers.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 3545,
+   "exceptions": 0,
+   "bytes": 116231,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "native-amazon",
+    "native-apple",
+    "native-huawei",
+    "native-winoffice",
+    "native-samsung",
+    "native-tiktok",
+    "native-lgwebos",
+    "native-roku",
+    "native-vivo",
+    "native-oppo-realme",
+    "native-xiaomi",
+    "smarttv"
+   ]
+  },
+  {
+   "id": "bypass",
+   "name": "MillerDNS Bypass",
+   "type": "addon",
+   "description": "Blocks VPNs, proxies, Tor, encrypted DNS and iCloud Private Relay.",
+   "audience": "Networks where filtering must not be avoided.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 15392,
+   "exceptions": 0,
+   "bytes": 318444,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "hagezi-bypass"
+   ]
+  },
+  {
+   "id": "regional",
+   "name": "MillerDNS Regional",
+   "type": "addon",
+   "description": "Blocks Chinese and Vietnamese ads and trackers, and Polish scams.",
+   "audience": "People who use sites from these countries.",
+   "includes": [
+    "regional-china",
+    "regional-vietnam",
+    "regional-poland"
+   ],
+   "state": "not available",
+   "problem": null,
+   "rules": 127063,
+   "exceptions": 0,
+   "bytes": 2786758,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "china-anti-ad",
+    "vietnam-hostsvn",
+    "poland-kadhosts"
+   ]
+  },
+  {
+   "id": "regional-china",
+   "name": "MillerDNS Regional: China",
+   "type": "addon",
+   "description": "Blocks Chinese ads and trackers.",
+   "audience": "Included in Regional.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 99096,
+   "exceptions": 0,
+   "bytes": 2169756,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "china-anti-ad"
+   ]
+  },
+  {
+   "id": "regional-vietnam",
+   "name": "MillerDNS Regional: Vietnam",
+   "type": "addon",
+   "description": "Blocks Vietnamese ads and trackers.",
+   "audience": "Included in Regional.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 9395,
+   "exceptions": 0,
+   "bytes": 193126,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "vietnam-hostsvn"
+   ]
+  },
+  {
+   "id": "regional-poland",
+   "name": "MillerDNS Regional: Poland",
+   "type": "addon",
+   "description": "Blocks Polish scam and fraud sites.",
+   "audience": "Included in Regional.",
+   "includes": [],
+   "state": "not available",
+   "problem": null,
+   "rules": 22652,
+   "exceptions": 0,
+   "bytes": 505851,
+   "updated": "2026-12-27T22:59:34+00:00",
+   "sources": [
+    "poland-kadhosts"
+   ]
+  }
+ ],
+ "totals": {
+  "rules": 2496834,
+  "source_rules": 2050128,
+  "hosts_tested": 539
+ },
+ "sources": [
+  {
+   "id": "adguard-dns",
+   "name": "AdGuard DNS filter",
+   "homepage": "https://github.com/AdguardTeam/AdGuardSDNSFilter",
+   "licence": "GPL-3.0",
+   "role": "core",
+   "status": "fresh",
+   "problem": null,
+   "rules": 209631,
+   "updated": "2026-12-27T22:07:24.195000+00:00"
+  },
+  {
+   "id": "hagezi-multi",
+   "name": "HaGeZi Multi Normal",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "core",
+   "status": "fresh",
+   "problem": null,
+   "rules": 195851,
+   "updated": "2026-12-27T15:08:00+00:00"
+  },
+  {
+   "id": "hagezi-pro",
+   "name": "HaGeZi Multi Pro",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "core",
+   "status": "fresh",
+   "problem": null,
+   "rules": 239274,
+   "updated": "2026-12-27T15:10:00+00:00"
+  },
+  {
+   "id": "hagezi-ultimate",
+   "name": "HaGeZi Multi Ultimate",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "core",
+   "status": "fresh",
+   "problem": null,
+   "rules": 300181,
+   "updated": "2026-12-27T15:14:00+00:00"
+  },
+  {
+   "id": "hagezi-tif-medium",
+   "name": "HaGeZi Threat Intelligence (medium)",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "addon",
+   "status": "fresh",
+   "problem": null,
+   "rules": 263991,
+   "updated": "2026-12-27T14:58:00+00:00"
+  },
+  {
+   "id": "hagezi-bypass",
+   "name": "HaGeZi DoH/VPN/Tor/Proxy Bypass",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "addon",
+   "status": "fresh",
+   "problem": null,
+   "rules": 15392,
+   "updated": "2026-12-27T15:23:00+00:00"
+  },
+  {
+   "id": "hagezi-nsfw",
+   "name": "HaGeZi NSFW",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "addon",
+   "status": "fresh",
+   "problem": null,
+   "rules": 315041,
+   "updated": "2026-12-27T15:21:00+00:00"
+  },
+  {
+   "id": "hagezi-gambling-medium",
+   "name": "HaGeZi Gambling (medium)",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "addon",
+   "status": "fresh",
+   "problem": null,
+   "rules": 117319,
+   "updated": "2026-12-27T15:20:00+00:00"
+  },
+  {
+   "id": "shadowwhisperer-dating",
+   "name": "ShadowWhisperer Dating",
+   "homepage": "https://github.com/ShadowWhisperer/BlockLists",
+   "licence": "Unlicense",
+   "role": "addon",
+   "status": "fresh",
+   "problem": null,
+   "rules": 1466,
+   "updated": null
+  },
+  {
+   "id": "native-amazon",
+   "name": "HaGeZi native tracker: Amazon",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 374,
+   "updated": "2026-12-25T22:18:00+00:00"
+  },
+  {
+   "id": "native-apple",
+   "name": "HaGeZi native tracker: Apple",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 97,
+   "updated": "2026-12-18T22:17:00+00:00"
+  },
+  {
+   "id": "native-huawei",
+   "name": "HaGeZi native tracker: Huawei",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 147,
+   "updated": "2026-11-27T22:28:00+00:00"
+  },
+  {
+   "id": "native-winoffice",
+   "name": "HaGeZi native tracker: Windows and Office",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 399,
+   "updated": "2026-12-25T22:18:00+00:00"
+  },
+  {
+   "id": "native-samsung",
+   "name": "HaGeZi native tracker: Samsung",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 194,
+   "updated": "2026-12-18T22:19:00+00:00"
+  },
+  {
+   "id": "native-tiktok",
+   "name": "HaGeZi native tracker: TikTok",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 540,
+   "updated": "2026-12-25T22:19:00+00:00"
+  },
+  {
+   "id": "native-lgwebos",
+   "name": "HaGeZi native tracker: LG webOS",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 463,
+   "updated": "2026-12-25T22:19:00+00:00"
+  },
+  {
+   "id": "native-roku",
+   "name": "HaGeZi native tracker: Roku",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 54,
+   "updated": "2026-12-11T22:18:00+00:00"
+  },
+  {
+   "id": "native-vivo",
+   "name": "HaGeZi native tracker: Vivo",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 299,
+   "updated": "2026-12-11T22:18:00+00:00"
+  },
+  {
+   "id": "native-oppo-realme",
+   "name": "HaGeZi native tracker: Oppo and Realme",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 512,
+   "updated": "2026-12-18T22:18:00+00:00"
+  },
+  {
+   "id": "native-xiaomi",
+   "name": "HaGeZi native tracker: Xiaomi",
+   "homepage": "https://github.com/hagezi/dns-blocklists",
+   "licence": "GPL-3.0",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 364,
+   "updated": "2026-12-25T22:20:00+00:00"
+  },
+  {
+   "id": "smarttv",
+   "name": "Perflyst and Dandelion Sprout Smart-TV Blocklist",
+   "homepage": "https://github.com/Perflyst/PiHoleBlocklist",
+   "licence": "MIT",
+   "role": "device",
+   "status": "fresh",
+   "problem": null,
+   "rules": 140,
+   "updated": null
+  },
+  {
+   "id": "china-anti-ad",
+   "name": "anti-AD (China)",
+   "homepage": "https://github.com/privacy-protection-tools/anti-AD",
+   "licence": "MIT",
+   "role": "regional",
+   "status": "fresh",
+   "problem": null,
+   "rules": 99100,
+   "updated": null
+  },
+  {
+   "id": "vietnam-hostsvn",
+   "name": "hostsVN (Vietnam)",
+   "homepage": "https://github.com/bigdargon/hostsVN",
+   "licence": "MIT",
+   "role": "regional",
+   "status": "fresh",
+   "problem": null,
+   "rules": 18646,
+   "updated": null
+  },
+  {
+   "id": "poland-kadhosts",
+   "name": "KADhosts (Poland)",
+   "homepage": "https://github.com/PolishFiltersTeam/KADhosts",
+   "licence": "CC-BY-SA-4.0",
+   "role": "regional",
+   "status": "fresh",
+   "problem": null,
+   "rules": 51695,
+   "updated": null
+  },
+  {
+   "id": "oisd-big",
+   "name": "OISD Big",
+   "homepage": "https://github.com/sjhgvr/oisd",
+   "licence": "GPL-3.0",
+   "role": "reference",
+   "status": "fresh",
+   "problem": null,
+   "rules": 218958,
+   "updated": "2026-12-27T22:07:57+00:00"
+  }
+ ],
+ "note": "Validation results from a test build. Not live figures. No list is available yet."
+}
