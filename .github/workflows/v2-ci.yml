@@ -48,6 +48,8 @@ jobs:
         run: |
           pip install --quiet playwright==1.56.0
           python tests/dashboard_check.py site_out
+          python -m pipeline site --live --out site_live > /dev/null
+          python tests/dashboard_check.py site_live
       - name: Check the site meets GitHub Pages limits
         run: |
           test -z "$(find site_out -type l)"

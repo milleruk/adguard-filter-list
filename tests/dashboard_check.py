@@ -23,7 +23,10 @@ with sync_playwright() as p:
     page = browser.new_context(viewport=dict(width=390, height=844), permissions=["clipboard-read", "clipboard-write"]).new_page()
     errors, outside = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("request", lambda r: None if r.url.startswith((url, "data:")) else outside.append(r.url))
+    # Once live, the page also asks GitHub for the latest build result, and nothing else.
+    allowed = (url, "data:", "https://api.github.com/repos/") if status["live"] else (url, "data:")
+    page.on("request", lambda r: None if r.url.startswith(allowed) else outside.append(r.url))
+    page.route("https://api.github.com/**", lambda r: r.fulfill(json=dict(workflow_runs=[dict(conclusion="success")])))
     page.goto(url)
     page.wait_for_selector("#links li")
     assert page.evaluate("document.documentElement.scrollWidth") <= 390, "page scrolls sideways on a phone"
