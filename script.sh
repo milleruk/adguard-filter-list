@@ -25,8 +25,12 @@ fi
 # Create compiled blocklist
 time /usr/local/bin/hostlist-compiler -v -c hostlist-compiler-config.json -o blocklist
 
+# Upstream exceptions are removed, then the reviewed set is put back after the header.
 sed -i '/^@@/d' blocklist
 sed -i '/^$/d' blocklist
+awk 'FNR==NR { keep[++n] = $0; next }
+     !done && !/^!/ { for (i = 1; i <= n; i++) print keep[i]; done = 1 }
+     { print }' v1-exceptions.txt blocklist > blocklist.tmp && mv blocklist.tmp blocklist
 
 # Date and time
 currentDate=`/bin/date '+%Y-%m-%d'`
