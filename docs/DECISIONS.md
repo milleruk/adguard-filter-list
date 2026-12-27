@@ -37,3 +37,4 @@
 | 33 | 27 Dec 2026 | Stop the server job before V2 is merged, not at stage 5 | Done by owner | In rehearsal it stripped all 212 exceptions from V2 and published the result |
 | 34 | 27 Dec 2026 | No operating system upgrade in this programme | Owner | The container is handled in the Proxmox hardware replacement |
 | 35 | 27 Dec 2026 | V2 merge and list publication remain unauthorised after the server job was retired | Owner | External backup, 24-hour check and private trial come first |
+| 36 | 27 Dec 2026 | Publish a coming-soon page at `dns.miller.host` from the isolated `landing` branch | Owner | Activates the domain and HTTPS early; dashboard and lists stay gated |

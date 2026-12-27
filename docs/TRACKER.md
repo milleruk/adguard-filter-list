@@ -29,6 +29,7 @@ Updated 27 December 2026.
 | Public list and `main` after retirement | Unchanged at 22:44 UTC | Checked from GitHub: `main` at `554db91`, 1,041,358 rules |
 | Server disk | Expanded from 20 to 25 GiB; 5.8 GB free, 76% used | Reported by the owner; all 11 checks passed again |
 | Retirement backup | Intact on the server; external copy outstanding | Reported by the owner |
+| Coming-soon page | Prepared on `landing`; needs the owner to change Pages settings | `docs/DOMAIN.md` |
 | V2 merge and list publication | Not authorised | |
 
 ## Phase 2

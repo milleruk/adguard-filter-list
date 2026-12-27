@@ -1,6 +1,6 @@
 # dns.miller.host
 
-**DNS is ready. Pages is prepared but not activated.**
+**DNS is ready. A coming-soon page is approved for this address; the dashboard and lists stay gated.**
 
 | Address | Content |
 | --- | --- |
@@ -38,21 +38,32 @@ Leave the `*.miller.host` wildcard alone. The specific `dns` record takes priori
 **Why the proxy must be off:** GitHub gets its certificate by checking that the name leads to GitHub. The proxy hides that, so
 the first certificate and later renewals can fail. The proxy also adds a second cache, which could serve old lists.
 
-## Activation, in order
+## Now: the coming-soon page
 
-Do steps 2 to 6 only after launch stage 3 is approved.
+The `landing` branch holds one page, its error page and fonts. It shares no history with `main` or V2, and has no lists, dashboard
+or workflows. Every `/filters/` address returns 404, which AdGuard Home ignores safely.
 
-1. **Cloudflare:** set the `dns` record to **DNS only**. Done.
-2. **Repository, Settings, Pages, Source:** choose **GitHub Actions**.
-3. **Same page, Custom domain:** `dns.miller.host`, then **Save**. Wait for the DNS check to pass.
-4. **Settings, Environments, `github-pages`:** allow deployments from `main` only.
-5. **Settings, Secrets and variables, Actions, Variables:** add `MILLERDNS_PAGES_ENABLED` with the value `true`. Then run
-   **V2 build and publish** from the Actions tab, with **first_migration** left unticked.
-6. **Settings, Pages:** tick **Enforce HTTPS** when it becomes available. This can take up to 24 hours. If it has not appeared,
-   remove the custom domain, save, then add it again.
+1. **Settings, Pages, Source:** choose **Deploy from a branch**. Do not choose GitHub Actions yet.
+2. **Branch:** `landing`, folder `/ (root)`, then **Save**. Wait for the first deployment to finish.
+3. **Custom domain:** `dns.miller.host`, then **Save**. Wait for the DNS check to pass. GitHub may commit a `CNAME` file to `landing`.
+4. **Enforce HTTPS:** tick it when it becomes available, which can take up to 24 hours.
+5. **Settings, Environments, `github-pages`:** confirm that only `landing` may deploy.
 
-The workflow must be on `main` before step 5. No `CNAME` file is needed, because GitHub Actions deploys the site. The preview
-banner disappears by itself when the variable is on.
+Do not add `MILLERDNS_PAGES_ENABLED` or `V2_PUBLISH_ENABLED`.
+
+**Undo:** in **Settings, Pages**, unpublish the site, then delete the Cloudflare CNAME if the site will stay off.
+
+## At launch stage 3: the full site
+
+Only after V2 is on `main`, seven builds are clean and the owner approves.
+
+1. **Settings, Environments, `github-pages`:** allow `main` and remove `landing`.
+2. **Settings, Pages, Source:** choose **GitHub Actions**. Confirm that the custom domain and **Enforce HTTPS** are still set.
+3. **Settings, Secrets and variables, Actions, Variables:** add `MILLERDNS_PAGES_ENABLED` with the value `true`. Then run
+   **V2 build and publish**, with **first_migration** left unticked.
+
+The first deployment replaces the coming-soon page. To go back to it, set the variable to `false`, allow `landing` in the environment
+and choose **Deploy from a branch** again.
 
 This does not touch the original list. That needs a separate switch, `V2_PUBLISH_ENABLED`, at stage 6.
 
@@ -62,7 +73,7 @@ This does not touch the original list. That needs a separate switch, `V2_PUBLISH
 dig +short CNAME dns.miller.host                 # milleruk.github.io. (blank means the proxy is on)
 dig +short TXT _github-pages-challenge-milleruk.dns.miller.host
 curl -sI https://dns.miller.host/ | head -1       # 200
-curl -s https://dns.miller.host/filters/standard.txt | head -8
+curl -sI https://dns.miller.host/filters/standard.txt | head -1   # 404 until launch, then 200
 curl -sI http://dns.miller.host/ | grep -i location   # https://dns.miller.host/
 ```
 

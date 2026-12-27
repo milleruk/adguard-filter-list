@@ -7,7 +7,7 @@ Each stage needs the owner's approval. Stages 0 to 4 do not change what current 
 | 0 | **Done; 24-hour check and external backup outstanding.** Retire the server job ([LEGACY-RETIREMENT.md](LEGACY-RETIREMENT.md)); verify again after 24 hours | Procedure approved | `legacy-retire.sh rollback`, until stage 1 |
 | 1 | Merge V2 into `main`, both switches unset | Trial passed; stage 0 verified after 24 hours; backup copied off the server | Revert the merge |
 | 2 | Seven clean daily builds | Every run green | n/a |
-| 3 | DNS, HTTPS and Pages ([DOMAIN.md](DOMAIN.md)) | Domain verified | Switch Pages off |
+| 3 | Replace the coming-soon page with the dashboard and lists ([DOMAIN.md](DOMAIN.md)) | Domain verified | Switch Pages off |
 | 4 | Announce the change; wait at least 14 days | Add-ons live at `/filters/` | Withdraw the notice |
 | 5 | Confirm that the server job is still off | `verify` passes | n/a |
 | 6 | Replace the original list: `V2_PUBLISH_ENABLED`, first migration | Notice period over | [ROLLBACK.md](ROLLBACK.md) |
@@ -17,7 +17,7 @@ Each stage needs the owner's approval. Stages 0 to 4 do not change what current 
 
 - [ ] Tag the last V1 commit `v1-final`
 - [ ] Create the `production` environment, with the owner as required reviewer
-- [ ] Limit the `github-pages` environment to `main`
+- [ ] At stage 3, limit the `github-pages` environment to `main`. Until then it allows only `landing`
 - [ ] Create the `false positive` label
 - [ ] Set the repository's website to `https://dns.miller.host`
 
