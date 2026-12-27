@@ -10,7 +10,9 @@ mask() {
   sed -E \
     -e 's#(https?://)[^/@[:space:]]+@#\1***@#g' \
     -e 's#(gh[a-z]_|github_pat_|glpat-)[A-Za-z0-9_-]+#\1***#g' \
-    -e 's#((token|secret|passw(or)?d|api_?key|authorization|bearer)["'"'"']?[[:space:]]*[=:]?[[:space:]]*)[^[:space:]]+#\1***#Ig' \
+    -e 's#((authorization|bearer|cookie)["'"'"']?[[:space:]]*[=:]?[[:space:]]).*#\1***#Ig' \
+    -e 's#((token|secret|passw(or)?d|api_?key)["'"'"']?[[:space:]]*[=:]?[[:space:]]*)[^[:space:]]+#\1***#Ig' \
+    -e 's#[A-Za-z0-9_+=-]{36,}#***#g' \
     -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#***@***#g' \
     -e 's#\b([0-9]{1,3}\.){3}[0-9]{1,3}\b#x.x.x.x#g'
 }
