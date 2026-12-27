@@ -38,10 +38,10 @@ Updated 27 December 2026.
 
 | No. | Issue | Owner | Phase |
 | --- | --- | --- | --- |
-| 2 | Server may run a script that is not in the repository | Project owner | 1 |
+| 12 | Retire the server job before V2 is merged | Project owner | 4 |
 | 7 | App and device behaviour is untested beyond DNS | V2 and project owner | 3 |
 | 8 | Bank exceptions need testing with real bank sign-ins | Project owner | 3 |
 | 9 | `v2-build.yml` cannot run until it is on `main` | V2 | 4 |
 | 10 | Pages, the `production` environment and the two switches need setting up | Project owner | 4 |
 
-Closed: 1 (push access), 3 (Ultimate and Facebook), 4 (upstream exceptions), 5 (list addresses), 6 (dating bundled with adult), 11 (Cloudflare proxy).
+Closed: 1 (push access), 2 (server investigation), 3 (Ultimate and Facebook), 4 (upstream exceptions), 5 (list addresses), 6 (dating bundled with adult), 11 (Cloudflare proxy).

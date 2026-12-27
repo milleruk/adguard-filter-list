@@ -9,7 +9,7 @@
 | Working copy at `/home/adguard-filter-list/` | `script.sh` | Likely |
 | An older copy at `/opt/adguard-filter-list/` | `script.sh` before 11 August 2025 | Possible |
 | Global `hostlist-compiler` in `/usr/local/bin` | `script.sh` | Likely; version unknown, last good build used 1.0.29 |
-| Twice-daily job at about 01:00 and 13:00 UTC | Commit times since August 2025 | Confirmed; scheduler unknown |
+| Hourly job in root's crontab | Reported by the owner | Confirmed |
 | Stored GitHub credential with write access to `main` | Commits are pushed as MillerUk | Confirmed; type unknown |
 | Code that writes `invalid_domains.txt` | No file in the repository creates it | Confirmed missing from version control |
 | Hosts named `agh` and `milkyway` | Early commit author addresses | Historical only |
@@ -32,16 +32,11 @@ less server-check.txt
 4. The credential type (deploy key, personal token or other), not its value
 5. Whether anything else on the server reads that folder
 
-## Part 3: controlled handover (needs approval, in this order)
+## Part 3: handover
 
-1. Tag the current list: `git tag v1-final 47a7ee5 && git push origin v1-final`. Use the newer commit if the hotfix is merged.
-2. Merge V2 with both `MILLERDNS_PAGES_ENABLED` and `V2_PUBLISH_ENABLED` unset. Scheduled builds run and report, but nothing publishes.
-3. Watch at least seven clean daily runs.
-4. Pause the server job by commenting out its schedule. Keep the script and folder.
-5. Wait 24 hours and confirm that no commits arrive from the server.
-6. Create the `production` environment with the owner as required reviewer, then set `V2_PUBLISH_ENABLED` to `true`.
-7. Start the workflow by hand with **first_migration** ticked and approve it.
-8. Check the public URL in a real AdGuard Home.
-9. After 30 clean days, revoke the server's GitHub credential and archive its files.
+The investigation is complete. The job is one line in root's crontab, hourly, with its output discarded. The local script differs
+from the repository, ignores compile failures and has no lock. There is also an untracked `data/` folder.
 
-Never let both publish at once. The server runs `git add *` and pushes to `main`, so it could overwrite or block V2.
+Most runs find nothing to commit, which is why commits usually appear only twice a day.
+
+Follow [LEGACY-RETIREMENT.md](LEGACY-RETIREMENT.md) first, then [LAUNCH.md](LAUNCH.md). The old job must be off before V2 is merged.
