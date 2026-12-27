@@ -1,6 +1,6 @@
 # dns.miller.host
 
-**DNS is ready. A coming-soon page is approved for this address; the dashboard and lists stay gated.**
+**Live with a coming-soon page since 27 December 2026. The dashboard and lists stay gated.**
 
 | Address | Content |
 | --- | --- |
@@ -18,7 +18,7 @@
 | `dns.miller.host` record | CNAME to `milleruk.github.io`, which resolves to GitHub's four IPv4 addresses. No IPv6 (AAAA) answer. |
 | Cloudflare proxy | Off (DNS only). Changed by the owner and rechecked in public DNS. |
 | CAA record | None, so nothing stops GitHub from getting a certificate |
-| Pages in the repository | Not enabled |
+| Pages in the repository | On, from the `landing` branch |
 
 The verification covers `dns.miller.host`, not the whole of `miller.host`. That is enough, and stops anyone else claiming this
 name on GitHub Pages.
@@ -38,7 +38,7 @@ Leave the `*.miller.host` wildcard alone. The specific `dns` record takes priori
 **Why the proxy must be off:** GitHub gets its certificate by checking that the name leads to GitHub. The proxy hides that, so
 the first certificate and later renewals can fail. The proxy also adds a second cache, which could serve old lists.
 
-## Now: the coming-soon page
+## Now: the coming-soon page (steps done)
 
 The `landing` branch holds one page, its error page and fonts. It shares no history with `main` or V2, and has no lists, dashboard
 or workflows. Every `/filters/` address returns 404, which AdGuard Home ignores safely.

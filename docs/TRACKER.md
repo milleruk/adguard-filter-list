@@ -18,7 +18,7 @@ Updated 27 December 2026.
 | Selected-device trial and rollback | Tool tested; trial not started | `docs/TRIAL.md`, `tools/millerdns_trial.py` |
 | Migration and rollback at the same address | Rehearsed locally | `tests/launch_check.py` |
 | Banking exceptions | Purpose verified; apps not tested | `docs/BANKING.md` |
-| Domain, HTTPS and DNS | Domain verified; DNS correct and proxy off; Pages not enabled | `docs/DOMAIN.md` |
+| Domain, HTTPS and DNS | Live with the coming-soon page only | `docs/DOMAIN.md` |
 | Real apps, TVs, consoles | Outstanding | Trial checklist |
 
 ## Phase 4: server
@@ -29,7 +29,7 @@ Updated 27 December 2026.
 | Public list and `main` after retirement | Unchanged at 22:44 UTC | Checked from GitHub: `main` at `554db91`, 1,041,358 rules |
 | Server disk | Expanded from 20 to 25 GiB; 5.8 GB free, 76% used | Reported by the owner; all 11 checks passed again |
 | Retirement backup | Intact on the server; external copy outstanding | Reported by the owner |
-| Coming-soon page | Prepared on `landing`; needs the owner to change Pages settings | `docs/DOMAIN.md` |
+| Coming-soon page | Live over HTTPS since 27 December 2026 | Checked from outside; all 14 list addresses return the "not found" page |
 | V2 merge and list publication | Not authorised | |
 
 ## Phase 2
