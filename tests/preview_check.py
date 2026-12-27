@@ -1,4 +1,5 @@
 """The public preview must show everything and hand out nothing: python tests/preview_check.py site_preview [screenshots]"""
+import hashlib
 import json
 import re
 import sys
@@ -21,6 +22,9 @@ for name in files:
         assert not re.search(r"^\s*(\|\||@@)", text, re.M), f"filter rules in {name}"
         assert "/filters/" not in text and "filters/SHA" not in text, f"list address in {name}"
         assert "blob/main/blocklist" not in text, f"original list address in {name}"
+for asset in ("style.css", "app.js"):
+    mark = hashlib.sha256((site / asset).read_bytes()).hexdigest()[:10]
+    assert f'{asset}?v={mark}"' in (site / "index.html").read_text(), f"{asset} has no version, so browsers may show an old copy"
 status = json.loads((site / "status.json").read_text())
 assert status["preview"] and not status["live"] and "Not live" in status["note"]
 assert len(status["profiles"]) == 14 and not any({"url", "sha256"} & set(p) for p in status["profiles"])

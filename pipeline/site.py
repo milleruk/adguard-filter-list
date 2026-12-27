@@ -54,7 +54,12 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
     shutil.rmtree(tmp, ignore_errors=True)
     shutil.copytree(root / "site", tmp)
     for page in tmp.glob("*.html"):
-        page.write_text(keep_only(page.read_text(encoding="utf-8"), "preview" if preview else "live"), encoding="utf-8")
+        text = keep_only(page.read_text(encoding="utf-8"), "preview" if preview else "live")
+        for asset in ("style.css", "app.js"):  # a new version gets a new address, so browsers never mix old and new
+            if (tmp / asset).is_file():
+                mark = hashlib.sha256((tmp / asset).read_bytes()).hexdigest()[:10]
+                text = text.replace(f'{asset}"', f'{asset}?v={mark}"')
+        page.write_text(text, encoding="utf-8")
     if not preview:
         (tmp / "filters").mkdir()
     listed, sums = [], []
