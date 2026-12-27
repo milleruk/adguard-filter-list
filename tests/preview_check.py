@@ -1,4 +1,4 @@
-"""The public preview must show everything and hand out nothing: python tests/preview_check.py site_preview [screenshots]"""
+"""The public preview shows planned addresses without active subscription links: python tests/preview_check.py site_preview [screenshots]"""
 import hashlib
 import json
 import re
@@ -20,7 +20,10 @@ for name in files:
     if not name.endswith(".woff2"):
         text = (site / name).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(\|\||@@)", text, re.M), f"filter rules in {name}"
-        assert "/filters/" not in text and "filters/SHA" not in text, f"list address in {name}"
+        # Planned addresses are constructed in app.js only; no filter content or checksums in preview.
+        if name != "app.js":
+            assert "/filters/" not in text, f"list address in {name}"
+        assert "filters/SHA" not in text, f"checksum address in {name}"
         assert "blob/main/blocklist" not in text, f"original list address in {name}"
 for asset in ("style.css", "app.js"):
     mark = hashlib.sha256((site / asset).read_bytes()).hexdigest()[:10]
@@ -50,15 +53,21 @@ with sync_playwright() as p:
         for box in page.query_selector_all("#extras input:not(:disabled)"):  # choosing lists never enables anything
             if not box.is_disabled():
                 box.check()
-        buttons = page.query_selector_all("button")
-        assert len(buttons) > 14 and all(b.is_disabled() for b in buttons), "a button works"
+        buttons = page.query_selector_all("#copy-all, .copy-button")
+        assert len(buttons) > 14 and all(b.is_disabled() for b in buttons), "a subscription button works"
         assert len(page.query_selector_all("#lists tbody tr")) == 14
-        assert len(page.query_selector_all("#lists .pill")) == 14 and "Not available yet" in page.inner_text("#lists")
-        for part in ("#tested", "#stats"):
-            assert "Validation results" in page.inner_text(part) and "not live figures" in page.inner_text(part)
-        assert page.is_visible("#preview") and "not available yet" in page.inner_text("#preview")
-        hrefs = [a.get_attribute("href") for a in page.query_selector_all("a")]
+        assert len(page.query_selector_all("#lists .planned-endpoint")) == 14
+        for profile in status["profiles"]:
+            assert f"https://dns.miller.host/filters/{profile['id']}.txt" in page.inner_text("#lists")
+        assert "Validation snapshot" in page.inner_text("#tested")
+        assert "Validation results" in page.inner_text("#stats")
+        assert page.is_visible("#preview") and "subscriptions open at launch" in page.inner_text("#preview")
+        assert not page.is_visible("#beta")
+        hrefs = [a.get_attribute("href") for a in page.query_selector_all("a:not([aria-disabled=true])")]
         assert not [h for h in hrefs if not h or "filters/" in h or "blocklist?" in h], hrefs
+        page.click("#theme-toggle")
+        assert page.locator("html").get_attribute("data-theme") == "dark"
+        page.click("#theme-toggle")
         assert not problems, problems
         if shots:
             page.reload()

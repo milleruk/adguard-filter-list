@@ -41,7 +41,7 @@ the first certificate and later renewals can fail. The proxy also adds a second 
 ## Now: the public preview (steps done)
 
 The `landing` branch holds the built website: the dashboard, its error page, fonts and `status.json`. It shares no history with
-`main` or V2, and has no lists, list addresses, checksums or workflows. Figures are marked as validation results.
+`main` or V2, and has no lists, checksums or workflows. Planned addresses are shown as non-clickable text; the copy controls are disabled. Figures are marked as validation results.
 
 To update it: `python -m pipeline site --preview --out site_preview`, then `python tests/preview_check.py site_preview`, then copy
 the files into `landing`, keeping its `CNAME`. Run the check again on the branch before pushing.
@@ -60,7 +60,7 @@ Do not add `MILLERDNS_PAGES_ENABLED` or `V2_PUBLISH_ENABLED`.
 
 ## At launch stage 3: the full site
 
-Only after V2 is on `main`, seven builds are clean and the owner approves.
+The owner approved an accelerated, opt-in public beta on 27 December 2026: after the redesigned V2 site passes CI and `main` is merged with both switches unset, activate Pages alone. The seven clean daily builds and real-device trial remain requirements for stable release and legacy migration; beta monitoring continues. The off-container backup and HTTPS enforcement were confirmed by the owner.
 
 1. **Settings, Environments, `github-pages`:** allow `main` and remove `landing`.
 2. **Settings, Pages, Source:** choose **GitHub Actions**. Confirm that the custom domain and **Enforce HTTPS** are still set.

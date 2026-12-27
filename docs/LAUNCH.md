@@ -13,6 +13,10 @@ Each stage needs the owner's approval. Stages 0 to 4 do not change what current 
 | 6 | Replace the original list: `V2_PUBLISH_ENABLED`, first migration | Notice period over | [ROLLBACK.md](ROLLBACK.md) |
 | 7 | Archive the server's old files; its credential is revoked after stage 2 | 30 clean days | n/a |
 
+## Approved public beta exception — 27 December 2026
+
+The owner approved an accelerated, opt-in public beta after the redesigned site passed local checks. The owner confirmed the private legacy backup was copied off-container and checksums verified, HTTPS is enforced, and both publishing variables are unset. The main branch has been confirmed unchanged since retirement. Merge only after the integrated V2 dashboard passes CI. Enable `MILLERDNS_PAGES_ENABLED` alone; keep `V2_PUBLISH_ENABLED` unset. Keep the public beta label until migration. Run the 24-hour retirement verification as originally planned, monitor seven daily builds, and finish real-device sign-in, banking, updates and streaming checks before declaring a stable release or changing the original URL. The original 14-day announcement and approval gates still apply to migration.
+
 ## One-off setup
 
 - [ ] Tag the last V1 commit `v1-final`

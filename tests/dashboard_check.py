@@ -31,9 +31,17 @@ with sync_playwright() as p:
     page.wait_for_selector("#links li")
     assert page.evaluate("document.documentElement.scrollWidth") <= 390, "page scrolls sideways on a phone"
     assert names(page) == ["MillerDNS Standard", "MillerDNS Shield"]
-    page.click("#copy-all")
-    got = page.evaluate("navigator.clipboard.readText()").split("\n")
-    assert got == [x["url"] for i in ("standard", "shield") for x in status["profiles"] if x["id"] == i], got
+    expected = [x["url"] for i in ("standard", "shield") for x in status["profiles"] if x["id"] == i]
+    if status["live"]:
+        page.click("#copy-all")
+        got = page.evaluate("navigator.clipboard.readText()").split("\n")
+        assert got == expected, got
+        assert [a.get_attribute("href") for a in page.query_selector_all("#links a.subscription-url")] == expected
+        assert len(page.query_selector_all("#lists a.subscription-url")) == len(status["profiles"])
+    else:
+        assert page.is_disabled("#copy-all")
+        assert not page.query_selector_all("#links a.subscription-url")
+        assert not page.query_selector_all("#lists a.subscription-url")
     page.check("input[value=adult]")
     page.check("input[value=family]")
     assert names(page)[2:] == ["MillerDNS Family"] and page.is_disabled("input[value=dating]")
@@ -41,10 +49,19 @@ with sync_playwright() as p:
     assert names(page)[2:] == ["MillerDNS Adult"], "earlier choices are restored"
     assert len(page.query_selector_all("#lists tbody tr")) == len(status["profiles"])
     assert len(page.query_selector_all("#sources tbody tr")) == len(status["sources"])
-    assert page.get_attribute("#report", "href").endswith("template=wrongly-blocked.yml")
-    assert f"{len(status['profiles'])} lists" in page.inner_text("#stats")
+    if status["live"]:
+        assert page.get_attribute("#report", "href").endswith("template=wrongly-blocked.yml")
+        assert f"{len(status['profiles'])} lists" in page.inner_text("#stats")
+        assert ("now supplies" in page.inner_text("#legacy")) == status["migrated"]
+    else:
+        assert page.get_attribute("#report", "aria-disabled") == "true"
+        assert f"{len(status['profiles'])} profiles" in page.inner_text("#stats")
     assert page.is_visible("#preview") != status["live"]
-    assert ("now gives you" in page.inner_text("#legacy")) == status["migrated"]
+    assert page.is_visible("#beta") == (status["live"] and not status["migrated"])
+    page.click("#theme-toggle")
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+    page.click("#theme-toggle")
+    assert page.locator("html").get_attribute("data-theme") == "light"
     assert not errors and not outside, (errors, outside)
     # Bad news must be shown.
     bad = json.loads(json.dumps(status))
