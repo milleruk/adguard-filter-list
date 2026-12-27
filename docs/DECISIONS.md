@@ -28,3 +28,9 @@
 | 24 | 27 Dec 2026 | An add-on that fails stays at its last published copy; a Standard failure stops everything | Adopted | Protects users without blocking unrelated updates |
 | 25 | 27 Dec 2026 | Pages and the original address have separate switches | Adopted | Add-ons must be live before the original address changes |
 | 26 | 27 Dec 2026 | The dashboard hosts its own fonts and loads nothing from third parties except GitHub's build status | Adopted | A privacy product should not leak its visitors |
+| 27 | 27 Dec 2026 | `https://dns.miller.host` is the proposed website and `/filters/` the list address | Owner | DNS not changed yet |
+| 28 | 27 Dec 2026 | Facebook exceptions accepted (decision 21) | Owner | |
+| 29 | 27 Dec 2026 | Banking exceptions accepted provisionally (decision 22) | Owner | Purpose since verified by DNS; see BANKING.md |
+| 30 | 27 Dec 2026 | Trial on the owner's AdGuard Home, filtering only chosen devices | Owner | Filtering stays off globally |
+| 31 | 27 Dec 2026 | Main test version is AdGuard Home v1.0.3; also v1.1.0-b.3, v0.107.80 and v0.107.65 | Adopted | Phases 1 and 2 used v0.107.80, which was no longer the current release |
+| 32 | 27 Dec 2026 | Cloudflare proxy stays off for `dns.miller.host` | Proposed | Protects certificate renewal |

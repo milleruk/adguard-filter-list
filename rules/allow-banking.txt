@@ -1,17 +1,16 @@
-# Fraud-protection endpoints on UK bank domains, allowed in Standard, Pro and Ultimate. Exact hosts only.
-# Purpose is inferred from the hostname (BioCatch "wup"/"bcdn" and "ato" = account takeover). Blocking these can
-# weaken a bank's fraud checks or trigger extra ones. Bank analytics and marketing hosts stay blocked.
-@@|wup-16c9d93d.lloydsbank.co.uk^ # Lloyds
-@@|logs-16c9d93d.lloydsbank.co.uk^ # Lloyds
-@@|wup-16c9d93d.halifax-online.co.uk^ # Halifax
-@@|bcdn-16c9d93d.halifax-online.co.uk^ # Halifax
-@@|wup-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland
-@@|bcdn-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland
-@@|wup-16c9d93d.mbna.co.uk^ # MBNA
-@@|bcwup.nationwide.co.uk^ # Nationwide
-@@|cdnbc-wup.firstdirect.com^ # first direct
-@@|cdnbc-logs.hsbc.co.uk^ # HSBC
-@@|cdn.ato.santander.co.uk^ # Santander
-@@|events.ato.santander.co.uk^ # Santander
-@@|log.ato.santander.co.uk^ # Santander
-@@|tags.rbs.co.uk^ # RBS; blocked by HaGeZi Multi and Pro but absent from Ultimate
+# Fraud-protection hosts on UK bank domains, allowed in every list. Exact hosts only.
+# Evidence, limits and review date: docs/BANKING.md. Bank analytics and marketing hosts stay blocked.
+@@|wup-16c9d93d.lloydsbank.co.uk^ # Lloyds: BioCatch
+@@|logs-16c9d93d.lloydsbank.co.uk^ # Lloyds: BioCatch
+@@|wup-16c9d93d.halifax-online.co.uk^ # Halifax: BioCatch
+@@|bcdn-16c9d93d.halifax-online.co.uk^ # Halifax: BioCatch
+@@|wup-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland: BioCatch
+@@|bcdn-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland: BioCatch
+@@|wup-16c9d93d.mbna.co.uk^ # MBNA: BioCatch
+@@|bcwup.nationwide.co.uk^ # Nationwide: BioCatch
+@@|cdnbc-wup.firstdirect.com^ # first direct: BioCatch
+@@|cdnbc-logs.hsbc.co.uk^ # HSBC: BioCatch
+@@|cdn.ato.santander.co.uk^ # Santander: BioCatch
+@@|events.ato.santander.co.uk^ # Santander: BioCatch
+@@|log.ato.santander.co.uk^ # Santander: BioCatch
+@@|tags.rbs.co.uk^ # RBS: ThreatMetrix

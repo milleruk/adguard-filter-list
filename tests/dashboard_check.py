@@ -38,6 +38,8 @@ with sync_playwright() as p:
     assert names(page)[2:] == ["MillerDNS Adult"], "earlier choices are restored"
     assert len(page.query_selector_all("#lists tbody tr")) == len(status["profiles"])
     assert len(page.query_selector_all("#sources tbody tr")) == len(status["sources"])
+    assert page.get_attribute("#report", "href").endswith("template=wrongly-blocked.yml")
+    assert f"{len(status['profiles'])} lists" in page.inner_text("#stats")
     assert page.is_visible("#preview") != status["live"]
     assert not errors and not outside, (errors, outside)
     # Bad news must be shown.

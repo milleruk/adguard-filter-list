@@ -50,3 +50,8 @@ The version and date come from the content, not the clock. The same saved copies
 rule changed, nothing is written and nothing is committed.
 
 `dist/` and `state/` are never committed. Only `blocklist` will be, on publication.
+
+## Why an empty list must never be served
+
+Tested on four AdGuard Home versions: if a list address returns an error or a web page, AdGuard Home keeps the last good copy.
+If it returns an **empty file**, AdGuard Home accepts it and blocks nothing. The minimum-rule gates exist to prevent this.

@@ -5,7 +5,7 @@ on:
   push:
     branches: [v2-development]
   pull_request:
-    paths: ['pipeline/**', 'config/**', 'rules/**', 'site/**', 'tests/**', '.github/workflows/v2-*.yml']
+    paths: ['pipeline/**', 'config/**', 'rules/**', 'site/**', 'tests/**', 'tools/**', '.github/workflows/v2-*.yml']
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,8 @@ jobs:
         run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA"
       - name: Subscribe AdGuard Home to every list and resolve fixtures
         run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
+      - name: Rehearse the private trial, migration and rollback on four AdGuard Home versions
+        run: python tests/launch_check.py --site site_out --v1 blocklist --all-versions
       - name: Test the dashboard in a browser
         run: |
           pip install --quiet playwright==1.56.0

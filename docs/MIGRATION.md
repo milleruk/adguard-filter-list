@@ -13,7 +13,7 @@
 > encrypted DNS, web proxies and some adult and gambling sites, without saying so. Those will start working again.
 >
 > **If you rely on that blocking, act before [DATE].** Add MillerDNS Family, Adult,
-> Gambling, Dating or Bypass, whichever you need, from [DASHBOARD URL]. The old list never blocked adult or gambling sites
+> Gambling, Dating or Bypass, whichever you need, from https://dns.miller.host. The old list never blocked adult or gambling sites
 > reliably, so please don't treat it as a parental control.
 >
 > Sites and apps that were blocked by mistake should also start working, including Google Translate, Apple software

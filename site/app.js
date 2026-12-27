@@ -77,6 +77,10 @@
 
     $("#legacy").replaceChildren(s.live ? "The original list address still works and gives you MillerDNS Standard: " : "The original list address will give you MillerDNS Standard after launch: ", el("code", { textContent: s.legacy_url }));
     $("#repo").href = `https://github.com/${s.repository}`;
+    $("#report").href = `https://github.com/${s.repository}/issues/new?template=wrongly-blocked.yml`;
+    const st = $("#stats");
+    st.textContent = `This build has ${num(s.totals.rules)} rules across ${s.profiles.length} lists, from ${num(s.totals.source_rules)} source rules. ${num(s.totals.hosts_tested)} everyday services were checked to make sure they still work. `;
+    if (/^https:\/\/github\.com\//.test(s.run_url)) st.append(el("a", { href: s.run_url, textContent: "See the build" }));
 
     const say = (text, isBad) => { $("#build").textContent = text; $("#build").classList.toggle("bad", isBad); };
     const held = s.profiles.filter((p) => p.state !== "passed").length;

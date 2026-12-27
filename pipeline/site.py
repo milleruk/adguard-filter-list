@@ -35,7 +35,7 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
     tmp = out.with_name(out.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     shutil.copytree(root / "site", tmp)
-    (tmp / "lists").mkdir()
+    (tmp / "filters").mkdir()
     listed, sums = [], []
     for pid, p in profiles.items():
         passed = report[pid]["passed"]
@@ -46,19 +46,22 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
         digest = hashlib.sha256(data).hexdigest()
         if passed and digest != stats["profiles"][pid]["sha256"]:
             raise SiteError(f"{pid} does not match the checksum recorded at build time")
-        (tmp / "lists" / f"{pid}.txt").write_bytes(data)
+        (tmp / "filters" / f"{pid}.txt").write_bytes(data)
         sums.append(f"{digest}  {pid}.txt")
         head, base = header(src), validate.baseline(src)
         listed.append(dict(
             id=pid, name=p["name"], type=p["type"], description=p["description"], audience=p["audience"],
-            includes=p["includes"], url=f"{cfg['base_url']}/lists/{pid}.txt", state="passed" if passed else "held",
+            includes=p["includes"], url=f"{cfg['base_url']}/filters/{pid}.txt", state="passed" if passed else "held",
             problem=None if passed else report[pid]["errors"][0], rules=base["rules"], exceptions=base["exceptions"],
             bytes=len(data), sha256=digest, version=head["Version"], updated=head["Last modified"],
             sources=[s for s in p["sources"]]))
-    (tmp / "lists/SHA256SUMS").write_text("\n".join(sums) + "\n")
+    (tmp / "filters/SHA256SUMS").write_text("\n".join(sums) + "\n")
     status = dict(
         schema=1, name=cfg["name"], live=cfg["live"], legacy_url=cfg["legacy_url"], repository=cfg["repository"],
         checked=(now or fetch.utcnow()).isoformat(), run_url=run_url, commit=commit, profiles=listed,
+        totals=dict(rules=sum(p["rules"] for p in listed), source_rules=sum(s["rules"] for s in stats["sources"].values()),
+                    hosts_tested=len({h for pat in profiles["standard"].get("must_allow", []) for f in root.glob(pat)
+                                      for h in validate.read_fixture(f)})),
         sources=[dict(id=sid, name=s["name"], homepage=s["homepage"], licence=s["licence"], role=s["role"],
                       status=health[sid]["status"], problem=health[sid].get("error"), rules=stats["sources"][sid]["rules"],
                       updated=stats["sources"][sid]["upstream_modified"]) for sid, s in sources.items()])

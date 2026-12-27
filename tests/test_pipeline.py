@@ -214,12 +214,12 @@ class Pipeline(unittest.TestCase):
         self.good_run()
         self.assemble()
         fetch.save_published(self.state, self.dir / "out")
-        before = (self.dir / "out/lists/dating.txt").read_bytes()
+        before = (self.dir / "out/filters/dating.txt").read_bytes()
         self.profiles["dating"]["min_rules"] = 500
         self.run_build()
         status = {p["id"]: p for p in self.assemble()["profiles"]}
         self.assertEqual((status["dating"]["state"], status["standard"]["state"]), ("held", "passed"))
-        self.assertEqual(before, (self.dir / "out/lists/dating.txt").read_bytes())
+        self.assertEqual(before, (self.dir / "out/filters/dating.txt").read_bytes())
 
     def test_site_is_not_built_without_a_good_copy_or_when_standard_fails(self):
         self.addons()

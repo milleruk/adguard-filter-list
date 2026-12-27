@@ -149,7 +149,7 @@ def save_published(state, site):
     """Keep the lists as published, to hold a failing add-on at its last good version."""
     keep = Path(state) / "good" / "lists"
     keep.mkdir(parents=True, exist_ok=True)
-    for path in sorted((Path(site) / "lists").glob("*.txt")):
+    for path in sorted((Path(site) / "filters").glob("*.txt")):
         tmp = keep / f".{path.name}.tmp"
         shutil.copyfile(path, tmp)
         tmp.replace(keep / path.name)

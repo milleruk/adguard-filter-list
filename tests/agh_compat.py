@@ -25,21 +25,21 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pipeline import config, rules, validate  # noqa: E402
 
-VERSION = "v0.107.80"
-SHA256 = "28593bc761d71469abdbc6f39ca42cbed763ec92b63082c729177b037ed51d18"
-URL = f"https://github.com/AdguardTeam/AdGuardHome/releases/download/{VERSION}/AdGuardHome_linux_amd64.tar.gz"
+VERSION = "v1.0.3"
+SHA256 = "a0c599480f511178abec1fe1c05a7a7656a9772611618f1968243bd62ccabd2e"
 STUB_IP = "192.0.2.1"
 
 
-def binary(cache):
+def binary(cache, version=VERSION, sha256=SHA256):
     cache = Path(cache)
-    exe = cache / VERSION / "AdGuardHome"
+    url = f"https://github.com/AdguardTeam/AdGuardHome/releases/download/{version}/AdGuardHome_linux_amd64.tar.gz"
+    exe = cache / version / "AdGuardHome"
     if not exe.exists():
         cache.mkdir(parents=True, exist_ok=True)
-        archive = cache / f"{VERSION}.tar.gz"
+        archive = cache / f"{version}.tar.gz"
         if not archive.exists():
-            urllib.request.urlretrieve(URL, archive)
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
+            urllib.request.urlretrieve(url, archive)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != sha256:
             archive.unlink()
             raise SystemExit("AdGuard Home archive does not match the pinned checksum")
         exe.parent.mkdir(exist_ok=True)
@@ -90,10 +90,11 @@ def stub_dns():
     return s.getsockname()[1]
 
 
-def query(port, host):
+def query(port, host, source="127.0.0.1"):
     q = b"".join(bytes([len(p)]) + p.encode() for p in host.split(".")) + b"\0\0\x01\0\x01"
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         s.settimeout(5)
+        s.bind((source, 0))
         s.sendto(struct.pack(">HHHHHH", 7, 0x100, 1, 0, 0, 0) + q, ("127.0.0.1", port))
         data = s.recv(4096)
     count = struct.unpack(">H", data[6:8])[0]
@@ -197,7 +198,7 @@ def main():
     p.add_argument("--json")
     a = p.parse_args()
     exe, (_, profiles), dist = binary(a.cache), config.load(), Path(a.site or a.dist)
-    dist = dist / "lists" if a.site else dist
+    dist = dist / "filters" if a.site else dist
     base_url = serve(dist) if a.site else None
 
     def at(pid):

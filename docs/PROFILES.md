@@ -1,6 +1,6 @@
 # MillerDNS lists
 
-Each list has its own address: `https://milleruk.github.io/adguard-filter-list/lists/<id>.txt`. **Not live yet.**
+Each list has its own address: `https://dns.miller.host/filters/<id>.txt`. **Not live yet.**
 
 | List | id | Use |
 | --- | --- | --- |

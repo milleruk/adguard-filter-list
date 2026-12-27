@@ -6,9 +6,20 @@ Updated 27 December 2026.
 | --- | --- | --- |
 | 0 Discovery | Accepted | |
 | 1 Build architecture | Accepted | |
-| 2 Filtering profiles | Complete, awaiting review | Owner acceptance |
-| 3 Quality assurance | Ready to start | Approval; real devices |
-| 4 Publication | Dashboard and migration text built, switched off | Owner approval |
+| 2 Filtering profiles | Accepted | |
+| 3 Quality assurance | Automated tests complete; private trial ready | Trial results |
+| 4 Publication | Prepared, switched off | Owner approval, by stage in LAUNCH.md |
+
+## Phase 3
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Four AdGuard Home versions | Done | `tests/launch_check.py` |
+| Selected-device trial and rollback | Tool tested; trial not started | `docs/TRIAL.md`, `tools/millerdns_trial.py` |
+| Migration and rollback at the same address | Rehearsed locally | `tests/launch_check.py` |
+| Banking exceptions | Purpose verified; apps not tested | `docs/BANKING.md` |
+| Domain, HTTPS and DNS | Prepared, not applied | `docs/DOMAIN.md` |
+| Real apps, TVs, consoles | Outstanding | Trial checklist |
 
 ## Phase 2
 
@@ -29,7 +40,8 @@ Updated 27 December 2026.
 | --- | --- | --- | --- |
 | 2 | Server may run a script that is not in the repository | Project owner | 1 |
 | 7 | App and device behaviour is untested beyond DNS | V2 and project owner | 3 |
-| 8 | Bank fraud-protection hosts are identified by name only | V2 | 3 |
+| 8 | Bank exceptions need testing with real bank sign-ins | Project owner | 3 |
+| 11 | `dns.miller.host` currently reaches another server through a wildcard; confirm it is unused | Project owner | 4 |
 | 9 | `v2-build.yml` cannot run until it is on `main` | V2 | 4 |
 | 10 | Pages, the `production` environment and the two switches need setting up | Project owner | 4 |
 

@@ -20,7 +20,7 @@
     <h1>Block ads and trackers on every device at home</h1>
     <p>MillerDNS is a set of free filter lists for AdGuard Home. Choose one main list, add any extras, then copy the links.</p>
   </section>
-  <noscript><p class="notice">This page needs JavaScript to build your links. The lists are also in the <a href="lists/SHA256SUMS">lists folder</a>.</p></noscript>
+  <noscript><p class="notice">This page needs JavaScript to build your links. The lists are also in the <a href="filters/SHA256SUMS">filters folder</a>.</p></noscript>
   <form id="choose" class="picker" aria-label="Choose your lists">
     <div class="choices">
       <fieldset class="mains"><legend>Choose one main list</legend><div id="mains"></div></fieldset>
@@ -37,11 +37,34 @@
   <section>
     <h2>Add them to AdGuard Home</h2>
     <ol class="steps">
-      <li>Open <strong>Filters</strong>, then <strong>DNS blocklists</strong>.</li>
-      <li>Select <strong>Add blocklist</strong>, then <strong>Add a custom list</strong>.</li>
+      <li>Open <strong>Filters</strong>, then <strong>Blocklists</strong> (called <strong>DNS blocklists</strong> before version 1.0).</li>
+      <li>Select <strong>Add blocklist</strong>, then <strong>Add manually</strong> (or <strong>Add a custom list</strong>).</li>
       <li>Paste a link and save. Repeat for each link.</li>
+      <li>Check that filtering is on: <strong>Settings</strong>, <strong>General</strong>, <strong>Filter requests</strong>.</li>
     </ol>
-    <p>If a site stops working, open the AdGuard Home query log, find the blocked name and select <strong>Unblock</strong>.</p>
+    <p>AdGuard Home then updates the lists by itself.</p>
+  </section>
+  <section>
+    <h2>Which lists do I need?</h2>
+    <dl class="guide">
+      <div><dt>Most homes</dt><dd>Standard and Shield</dd></div>
+      <div><dt>Homes with children</dt><dd>Standard, Shield, Family and Bypass</dd></div>
+      <div><dt>Lots of smart TVs and speakers</dt><dd>Standard, Shield and IoT</dd></div>
+      <div><dt>You like fixing things</dt><dd>Pro or Ultimate, and Shield</dd></div>
+    </dl>
+    <p>Use only one of Standard, Pro and Ultimate. Each already includes nearly everything in the one before it.</p>
+    <p>Bypass stops VPNs and iCloud Private Relay, so leave it out if anyone at home uses them, including for work.</p>
+  </section>
+  <section>
+    <h2>Something stopped working?</h2>
+    <ol class="steps">
+      <li>In AdGuard Home, open <strong>Query log</strong> and filter for blocked requests.</li>
+      <li>Use the app or site again and look for the name that was blocked at that moment.</li>
+      <li>Select <strong>Unblock</strong> next to it and try once more.</li>
+      <li>If that fixes it, report the name so it can be fixed for everyone.</li>
+    </ol>
+    <p><a class="button" id="report">Report a wrongly blocked site</a></p>
+    <p>Reports are public and need a GitHub account. Send only the blocked name, not your whole log.</p>
   </section>
   <section>
     <h2>All lists</h2>
@@ -51,17 +74,22 @@
   <section>
     <h2>Where the rules come from</h2>
     <p id="health"></p>
+    <p id="stats"></p>
     <details><summary>Show every source</summary>
     <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
       <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><th scope="col">Status</th></tr></thead><tbody></tbody></table></div></details>
   </section>
   <section>
-    <h2>Good to know</h2>
+    <h2>Already using the original list?</h2>
     <p id="legacy"></p>
+    <p>Standard blocks ads, trackers and telemetry only. The original list also blocked dating sites, VPNs, Tor, web proxies and some adult and gambling sites. If you relied on that, add Dating, Bypass, Adult, Gambling or Family.</p>
+  </section>
+  <section>
+    <h2>Good to know</h2>
     <p>Lists check whether a name should be blocked. They cannot see inside apps, so some ads will still appear. Family is a helpful filter, not a guarantee, so use it alongside your devices' own parental controls.</p>
   </section>
 </main>
-<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page loads no trackers. It asks GitHub for the latest build result.</p></footer>
+<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page has no trackers or cookies. It is hosted by GitHub, which sees your address when you visit or download a list.</p></footer>
 <script src="app.js"></script>
 </body>
 </html>

@@ -57,6 +57,8 @@ button{font:700 1rem/1 Atkinson,system-ui,sans-serif;min-height:2.75rem;padding:
 #copy-all{width:100%;background:var(--grain);border-color:var(--grain);color:#10242d}
 .said{min-height:1.6em;margin:.6rem 0 0}
 .steps{padding-left:1.4rem}.steps li{margin-bottom:.35rem}
+.guide{margin:0 0 1rem;max-width:65ch}.guide div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;padding:.7rem 0;border-top:1px solid var(--line)}.guide dt{font-weight:700}.guide dd{margin:0}
+a.button{display:inline-block;padding:.75rem 1rem;border:2px solid currentColor;font-weight:700;text-decoration:none}
 .scroll{position:relative;overflow-x:auto;background:var(--sheet)}
 table{border-collapse:collapse;width:100%;min-width:44rem}
 th,td{text-align:left;vertical-align:top;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
