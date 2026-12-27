@@ -47,7 +47,9 @@ jobs:
           if grep -q '^! Profile: standard' blocklist; then cp blocklist published/standard.txt; fi
           python -m pipeline run --published published
       - name: Assemble the dashboard and lists
-        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA"
+        env:
+          LIVE: ${{ vars.MILLERDNS_PAGES_ENABLED == 'true' && '--live' || '' }}
+        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA" ${LIVE:+"$LIVE"}
       - name: Subscribe AdGuard Home to every list and resolve fixtures
         run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
       - name: Record last known good sources and lists

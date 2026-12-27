@@ -22,7 +22,13 @@ def header(path):
     return out
 
 
-def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", now=None):
+def original_is_standard(root):
+    """Whether the original address (blocklist on main) already serves MillerDNS Standard."""
+    base = validate.baseline(Path(root) / "blocklist")
+    return bool(base and base["profile"] == "standard")
+
+
+def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", now=None, live=False):
     """Every list is either this build's, if it passed, or its last published copy, marked as held."""
     root, dist, out = Path(root), Path(dist), Path(out)
     cfg = config.site(root)
@@ -57,7 +63,7 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
             sources=[s for s in p["sources"]]))
     (tmp / "filters/SHA256SUMS").write_text("\n".join(sums) + "\n")
     status = dict(
-        schema=1, name=cfg["name"], live=cfg["live"], legacy_url=cfg["legacy_url"], repository=cfg["repository"],
+        schema=1, name=cfg["name"], live=live, migrated=original_is_standard(root), legacy_url=cfg["legacy_url"], repository=cfg["repository"],
         checked=(now or fetch.utcnow()).isoformat(), run_url=run_url, commit=commit, profiles=listed,
         totals=dict(rules=sum(p["rules"] for p in listed), source_rules=sum(s["rules"] for s in stats["sources"].values()),
                     hosts_tested=len({h for pat in profiles["standard"].get("must_allow", []) for f in root.glob(pat)

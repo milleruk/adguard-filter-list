@@ -18,7 +18,6 @@ Each stage needs the owner's approval. Stages 1 to 4 do not change what current 
 - [ ] Create the `production` environment, with the owner as required reviewer
 - [ ] Limit the `github-pages` environment to `main`
 - [ ] Create the `false positive` label
-- [ ] Set `"live": true` in `config/site.json` at stage 3, which removes the preview banner
 - [ ] Set the repository's website to `https://dns.miller.host`
 
 ## Do not launch if

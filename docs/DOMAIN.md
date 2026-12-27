@@ -1,6 +1,6 @@
 # dns.miller.host
 
-**Prepared, not applied. Change nothing until the launch is approved.**
+**Domain verified. Pages is prepared but not activated.**
 
 | Address | Content |
 | --- | --- |
@@ -10,47 +10,57 @@
 | `https://dns.miller.host/status.json` | Build and source status |
 | The original GitHub address | Unchanged. Serves MillerDNS Standard after migration. |
 
-## What is there now (checked 27 December 2026)
+## State on 27 December 2026
 
-- `miller.host` uses Cloudflare DNS.
-- `dns.miller.host` already resolves to `78.46.99.212`. So does any made-up name, so a wildcard record `*.miller.host` exists.
-- `https://dns.miller.host/` answers "404 page not found", so a web server is there with no site set up under that name.
-- There is no CAA record, so nothing stops GitHub from getting a certificate.
+| Item | State |
+| --- | --- |
+| Domain verified on GitHub | Done by the owner. TXT `_github-pages-challenge-milleruk.dns.miller.host` is public. |
+| `dns.miller.host` record | Present. It reaches GitHub Pages, which answers "There isn't a GitHub Pages site here". |
+| Cloudflare proxy | **On. Change it to DNS only.** |
+| CAA record | None, so nothing stops GitHub from getting a certificate |
+| Pages in the repository | Not enabled |
 
-**Confirm first:** nothing at home or on that server uses `dns.miller.host`, for example as an encrypted DNS address. GitHub
-Pages serves only a website. If you may want a public DNS service later, keep another name for it, such as
+The verification covers `dns.miller.host`, not the whole of `miller.host`. That is enough, and stops anyone else claiming this
+name on GitHub Pages.
+
+GitHub Pages serves only a website. If you may want a public DNS service later, keep another name for it, such as
 `resolver.miller.host`.
 
-## Records to add in Cloudflare
+## Cloudflare records
 
-| Order | Type | Name | Content | Proxy | TTL |
+| Type | Name | Content | Proxy | TTL | Action |
 | --- | --- | --- | --- | --- | --- |
-| 1 | TXT | `_github-pages-challenge-milleruk` | The code GitHub shows you | n/a | Auto |
-| 2 | CNAME | `dns` | `milleruk.github.io` | **DNS only** (grey cloud) | Auto |
+| TXT | `_github-pages-challenge-milleruk.dns` | The code from GitHub | n/a | Auto | Keep permanently |
+| CNAME | `dns` | `milleruk.github.io` | **DNS only** (grey cloud) | Auto | Turn the proxy off; confirm the content |
 
-- A specific `dns` record takes priority over the wildcard, so leave the wildcard alone. Your other names are not affected.
-- If a separate `dns` A or AAAA record exists, delete it when you add the CNAME. The two cannot coexist.
-- Keep the TXT record permanently. It stops anyone else claiming the domain on GitHub.
-- Leave Cloudflare's proxy off. It hides GitHub from the certificate check and can break HTTPS renewal.
+Leave the `*.miller.host` wildcard alone. The specific `dns` record takes priority over it.
 
-## Steps, in order
+**Why the proxy must be off:** GitHub gets its certificate by checking that the name leads to GitHub. The proxy hides that, so
+the first certificate and later renewals can fail. The proxy also adds a second cache, which could serve old lists.
 
-1. **Verify the domain.** GitHub profile picture, **Settings**, **Pages**, **Add a domain**, `miller.host`. Add record 1, wait,
-   then select **Verify**. This also covers `dns.miller.host`.
-2. **Set the source.** In the repository: **Settings**, **Pages**, **Source**, **GitHub Actions**.
-3. **Set the custom domain** on the same page: `dns.miller.host`, then **Save**. Always do this before adding the CNAME.
-4. **Add record 2.**
-5. **Deploy.** Set the repository variable `MILLERDNS_PAGES_ENABLED` to `true`, and run the build workflow.
-6. **HTTPS.** Tick **Enforce HTTPS** when it becomes available. This can take up to 24 hours. If it has not appeared, remove the
-   custom domain, save, then add it again.
+## Activation, in order
 
-No `CNAME` file is needed, because the site is deployed by GitHub Actions.
+Do steps 2 to 6 only after launch stage 3 is approved.
+
+1. **Cloudflare:** set the `dns` record to **DNS only**. Safe to do now.
+2. **Repository, Settings, Pages, Source:** choose **GitHub Actions**.
+3. **Same page, Custom domain:** `dns.miller.host`, then **Save**. Wait for the DNS check to pass.
+4. **Settings, Environments, `github-pages`:** allow deployments from `main` only.
+5. **Settings, Secrets and variables, Actions, Variables:** add `MILLERDNS_PAGES_ENABLED` with the value `true`. Then run
+   **V2 build and publish** from the Actions tab, with **first_migration** left unticked.
+6. **Settings, Pages:** tick **Enforce HTTPS** when it becomes available. This can take up to 24 hours. If it has not appeared,
+   remove the custom domain, save, then add it again.
+
+The workflow must be on `main` before step 5. No `CNAME` file is needed, because GitHub Actions deploys the site. The preview
+banner disappears by itself when the variable is on.
+
+This does not touch the original list. That needs a separate switch, `V2_PUBLISH_ENABLED`, at stage 6.
 
 ## Check
 
 ```bash
-dig +short CNAME dns.miller.host                 # milleruk.github.io.
-dig +short TXT _github-pages-challenge-milleruk.miller.host
+dig +short CNAME dns.miller.host                 # milleruk.github.io. (blank means the proxy is on)
+dig +short TXT _github-pages-challenge-milleruk.dns.miller.host
 curl -sI https://dns.miller.host/ | head -1       # 200
 curl -s https://dns.miller.host/filters/standard.txt | head -8
 curl -sI http://dns.miller.host/ | grep -i location   # https://dns.miller.host/
@@ -62,7 +72,7 @@ server instead of GitHub. If there is one, add a rewrite for `dns.miller.host` t
 ## Undo
 
 Set `MILLERDNS_PAGES_ENABLED` to `false`, delete the CNAME, and remove the custom domain in GitHub. The name then falls back to
-the wildcard, as now. Always delete the CNAME when Pages is switched off.
+the wildcard. Always delete the CNAME when Pages is switched off.
 
 People subscribed to `/filters/` addresses keep their last copy but get no updates. The original address is unaffected.
 

@@ -48,6 +48,18 @@ jobs:
         run: |
           pip install --quiet playwright==1.56.0
           python tests/dashboard_check.py site_out
+      - name: Check the site meets GitHub Pages limits
+        run: |
+          test -z "$(find site_out -type l)"
+          test "$(du -sm site_out | cut -f1)" -lt 900
+          test "$(ls site_out/filters/*.txt | wc -l)" = 14
+          (cd site_out/filters && sha256sum --check --quiet SHA256SUMS)
+      # Packs the site as a deployment would. It has a different name and nothing here deploys it.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: pages-package-test
+          path: site_out
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -41,6 +41,7 @@ with sync_playwright() as p:
     assert page.get_attribute("#report", "href").endswith("template=wrongly-blocked.yml")
     assert f"{len(status['profiles'])} lists" in page.inner_text("#stats")
     assert page.is_visible("#preview") != status["live"]
+    assert ("now gives you" in page.inner_text("#legacy")) == status["migrated"]
     assert not errors and not outside, (errors, outside)
     # Bad news must be shown.
     bad = json.loads(json.dumps(status))

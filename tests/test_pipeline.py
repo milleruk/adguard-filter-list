@@ -13,7 +13,7 @@ from pipeline import build, config, fetch, publish, site, validate
 
 NOW = datetime(2027, 1, 10, tzinfo=timezone.utc)
 ON = {"V2_PUBLISH_ENABLED": "true"}
-SITE = dict(name="MillerDNS", base_url="https://example.invalid", legacy_url="x", repository="x/y", live=False)
+SITE = dict(name="MillerDNS", base_url="https://example.invalid", legacy_url="x", repository="x/y")
 
 
 def listing(prefix, n, extra="", modified="09 Jan 2027 00:00 UTC", declared=None):
@@ -220,6 +220,14 @@ class Pipeline(unittest.TestCase):
         status = {p["id"]: p for p in self.assemble()["profiles"]}
         self.assertEqual((status["dating"]["state"], status["standard"]["state"]), ("held", "passed"))
         self.assertEqual(before, (self.dir / "out/filters/dating.txt").read_bytes())
+
+    def test_site_says_when_the_original_address_has_moved(self):
+        self.good_run()
+        (self.root / "blocklist").write_text("! Title: V1\n||v1.example^\n")
+        status = self.assemble()
+        self.assertEqual((status["live"], status["migrated"]), (False, False))
+        (self.root / "blocklist").write_bytes((self.dist / "standard.txt").read_bytes())
+        self.assertTrue(self.assemble()["migrated"])
 
     def test_site_is_not_built_without_a_good_copy_or_when_standard_fails(self):
         self.addons()

@@ -75,7 +75,7 @@
       el("td", { textContent: x.licence }), el("td", { className: "n", textContent: num(x.rules) }), el("td", { textContent: day(x.updated) }),
       x.status === "fresh" ? el("td", { className: "ok", textContent: "Updated" }) : el("td", {}, el("span", { className: "warn", textContent: "Using last good copy" }), ` ${x.problem || ""}`))));
 
-    $("#legacy").replaceChildren(s.live ? "The original list address still works and gives you MillerDNS Standard: " : "The original list address will give you MillerDNS Standard after launch: ", el("code", { textContent: s.legacy_url }));
+    $("#legacy").replaceChildren(s.migrated ? "The original address still works and now gives you MillerDNS Standard: " : "The original address still serves the old, out-of-date list. It will change to MillerDNS Standard later, with notice. You can switch now by using the links above. Original address: ", el("code", { textContent: s.legacy_url }));
     $("#repo").href = `https://github.com/${s.repository}`;
     $("#report").href = `https://github.com/${s.repository}/issues/new?template=wrongly-blocked.yml`;
     const st = $("#stats");

@@ -18,7 +18,7 @@ Updated 27 December 2026.
 | Selected-device trial and rollback | Tool tested; trial not started | `docs/TRIAL.md`, `tools/millerdns_trial.py` |
 | Migration and rollback at the same address | Rehearsed locally | `tests/launch_check.py` |
 | Banking exceptions | Purpose verified; apps not tested | `docs/BANKING.md` |
-| Domain, HTTPS and DNS | Prepared, not applied | `docs/DOMAIN.md` |
+| Domain, HTTPS and DNS | Domain verified; Cloudflare proxy must be turned off; Pages not enabled | `docs/DOMAIN.md` |
 | Real apps, TVs, consoles | Outstanding | Trial checklist |
 
 ## Phase 2
@@ -41,7 +41,7 @@ Updated 27 December 2026.
 | 2 | Server may run a script that is not in the repository | Project owner | 1 |
 | 7 | App and device behaviour is untested beyond DNS | V2 and project owner | 3 |
 | 8 | Bank exceptions need testing with real bank sign-ins | Project owner | 3 |
-| 11 | `dns.miller.host` currently reaches another server through a wildcard; confirm it is unused | Project owner | 4 |
+| 11 | Turn off the Cloudflare proxy on `dns.miller.host` | Project owner | 4 |
 | 9 | `v2-build.yml` cannot run until it is on `main` | V2 | 4 |
 | 10 | Pages, the `production` environment and the two switches need setting up | Project owner | 4 |
 

@@ -45,6 +45,7 @@ def main(argv=None):
             q.add_argument("--out", default="site_out")
             q.add_argument("--run-url", default="")
             q.add_argument("--commit", default="")
+            q.add_argument("--live", action="store_true", help="remove the preview banner")
         if name == "promote":
             q.add_argument("--site", help="also keep this assembled site's lists as the last published copies")
         if name == "publish":
@@ -76,7 +77,7 @@ def main(argv=None):
         print("candidate set recorded as last known good")
     elif a.cmd == "site":
         try:
-            status = site.assemble(sources, profiles, a.root, a.state, a.dist, a.out, a.run_url, a.commit)
+            status = site.assemble(sources, profiles, a.root, a.state, a.dist, a.out, a.run_url, a.commit, live=a.live)
         except site.SiteError as e:
             print(f"SITE NOT BUILT: {e}", file=sys.stderr)
             return 1

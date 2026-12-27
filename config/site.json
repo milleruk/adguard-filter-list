@@ -2,6 +2,5 @@
  "name": "MillerDNS",
  "base_url": "https://dns.miller.host",
  "legacy_url": "https://github.com/milleruk/adguard-filter-list/blob/main/blocklist?raw=true",
- "repository": "milleruk/adguard-filter-list",
- "live": false
+ "repository": "milleruk/adguard-filter-list"
 }
