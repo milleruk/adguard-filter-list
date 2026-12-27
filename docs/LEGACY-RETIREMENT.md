@@ -13,23 +13,38 @@ from December 2024. Only `invalid_domains.txt` stops updating.
 
 ## Steps
 
-Start at about ten past the hour. Runs start on the hour and have been finishing about four minutes later.
+Start at about ten past the hour. Runs start on the hour and have been finishing about four minutes later. If `check` reports a run over an hour old, do steps 3 and 4; otherwise skip them.
 
 | Step | Command | Changes |
 | --- | --- | --- |
 | 1 | `bash legacy-retire.sh check` | Nothing. Continue only if it says READY. |
 | 2 | `bash legacy-retire.sh disable` | Saves the crontab and script, then comments out one crontab line |
-| 3 | `bash legacy-retire.sh drain` | Nothing. Waits for a run in progress; never kills it. |
-| 4 | `bash legacy-retire.sh backup` | Writes a checked archive to `/root/legacy-retirement` |
-| 5 | `bash legacy-retire.sh guard` | Adds one Git hook that blocks pushes from the old copy |
-| 6 | `bash legacy-retire.sh verify` | Nothing. Must say PASSED. Repeat after 24 hours. |
+| 3 | `bash legacy-retire.sh stuck` | Nothing. Shows the stuck run and the exact command to end it. |
+| 4 | `bash legacy-retire.sh terminate PID...` | Blocks pushes, then ends that one run |
+| 5 | `bash legacy-retire.sh drain` | Nothing. Waits for a normal run to finish; never kills it. |
+| 6 | `bash legacy-retire.sh backup` | Writes a checked archive to `/root/legacy-retirement` |
+| 7 | `bash legacy-retire.sh guard` | Blocks pushes from the old copy, if step 4 has not already |
+| 8 | `bash legacy-retire.sh verify` | Nothing. Must say PASSED. Repeat after 24 hours. |
 
 The working copy is archived after the drain, so it is not copied while a run is writing to it.
 
-## If a run will not finish
+## Ending a stuck run
 
-`drain` gives up after 30 minutes and lists what is running. Look at it with `ps -o pid,etime,args -p PID`. If it has been stuck
-for more than an hour, stop only the listed process IDs with `kill PID`, then run `drain` again. Never use `killall` or `pkill node`.
+**Never end only the compiler.** The script has `|| true` after its pipeline, so when the compiler exits it carries on: it strips
+the list, commits and pushes. In rehearsal, ending only Node caused a push to `main`.
+
+`terminate` does this instead:
+
+1. Refuses unless the schedule is off, the listed IDs are exactly the whole process tree and the whole session, the run is over an
+   hour old and idle, no other legacy run is active, and neither Git nor AdGuard Home is in the tree.
+2. Saves details of the stuck run to `stuck-run.txt`.
+3. Blocks pushes.
+4. Freezes every process with `SIGSTOP` and confirms that all are stopped.
+5. Ends the shell and script with `SIGKILL`, and confirms that they are gone.
+6. Ends the compiler and its helpers while they are still frozen, so `sort` cannot write to `invalid_domains.txt`.
+7. Confirms that nothing was committed, staged, written or pushed, and that AdGuard Home did not restart.
+
+An ordinary `kill` is not used, because it lets a process react.
 
 ## Rollback
 
@@ -54,10 +69,10 @@ the internet for long, and before the next hour starts. Revoking the credential 
 Revoke it after V2 is merged and seven daily builds are clean. After the merge the old job must not run again, so the credential
 has no rollback value.
 
-1. Run `check` and note the credential type. Its value stays hidden.
+1. The server uses Git's `store` helper over HTTPS, so expect a token in `/root/.git-credentials`. `check` shows its type, not its value.
 2. On GitHub, find it: **Settings**, **Developer settings**, **Personal access tokens**; or **SSH and GPG keys**; or **Deploy keys**
    in the repository. Check when it was last used.
 3. Make sure nothing else uses it, then revoke it on GitHub.
-4. Remove it from the server.
+4. Remove only the GitHub line from that file.
 
 V2 does not need a stored credential. GitHub gives each run its own short-lived one.

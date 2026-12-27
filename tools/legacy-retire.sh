@@ -3,7 +3,9 @@
 #
 #   bash legacy-retire.sh check      read-only: shows what the other steps would act on
 #   bash legacy-retire.sh disable    saves the crontab and script, then comments out the one legacy line
-#   bash legacy-retire.sh drain      waits for a run in progress to finish; never kills anything
+#   bash legacy-retire.sh stuck      read-only: shows any run older than an hour, and the exact command to end it
+#   bash legacy-retire.sh terminate PID...   ends that one stuck run without letting it commit or push
+#   bash legacy-retire.sh drain      waits for a normal run to finish; never kills anything
 #   bash legacy-retire.sh backup     archives the whole working copy, including data/, and checks the archive
 #   bash legacy-retire.sh guard      stops pushes from the old working copy
 #   bash legacy-retire.sh verify     read-only: job off, AdGuard Home answering, public list unchanged
@@ -22,6 +24,7 @@ WAIT=${WAIT:-1800} PAUSE=${PAUSE:-30}
 TAG='#MILLERDNS-RETIRED# '
 JOB="$WORK/script.sh"
 BAD=0
+MIN_AGE=${MIN_AGE:-3600} SAMPLE=${SAMPLE:-15}
 
 die()  { echo "STOPPED: $*" >&2; exit 1; }
 ok()   { echo "  OK    $*"; }
@@ -45,11 +48,44 @@ job_processes() {
   for d in /proc/[0-9]*; do
     pid=${d#/proc/}
     case "$skip" in *" $pid "*) continue;; esac
-    cmd=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null) || continue
+    cmd=$(cat "$d/cmdline" 2>/dev/null | tr '\0' ' ') || continue
     [ -n "$cmd" ] || continue
     case "$cmd" in *"$JOB"*|*hostlist-compiler*) echo "$pid $cmd" | cut -c1-160 | mask; continue;; esac
     case "$(readlink "$d/cwd" 2>/dev/null)/" in "$WORK"/*) echo "$pid $cmd" | cut -c1-160 | mask;; esac
   done
+}
+
+stat_field()  { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -d' ' -f"$2"; }  # fields counted after the name
+state_of()    { stat_field "$1" 1; }
+started()     { stat_field "$1" 20; }
+alive()       { local st; st=$(state_of "$1"); [ -n "$st" ] && [ "$st" != Z ] && [ "$st" != X ]; }
+command_of()  { tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null | cut -c1-140 | mask; }
+# Seconds since the process began. Uses the kernel's own clock, because a container's /proc/uptime can differ.
+age_of() {
+  python3 -c 'import os,sys,time
+print(int(time.clock_gettime(time.CLOCK_BOOTTIME) - int(sys.argv[1]) / os.sysconf("SC_CLK_TCK")))' "$(started "$1")" 2>/dev/null
+}
+cpu_ticks() { local p t=0 a b; for p in "$@"; do a=$(stat_field "$p" 12); b=$(stat_field "$p" 13); t=$((t + ${a:-0} + ${b:-0})); done; echo "$t"; }
+tree_of() {  # a process and all its descendants, parents first
+  local list="$1" queue="$1" next p kids
+  while [ -n "$queue" ]; do
+    next=""
+    for p in $queue; do
+      kids=$(awk -v want="$p" '/^Pid:/{pid=$2} /^PPid:/{if ($2 == want) print pid}' /proc/[0-9]*/status 2>/dev/null | sort -n | tr '\n' ' ')
+      next+="$kids"
+    done
+    queue=${next% }; [ -n "$queue" ] && list+=" $queue"
+  done
+  echo $list
+}
+job_roots() {  # legacy processes whose parent is not itself a legacy process
+  local ids pid pp; ids=" $(job_processes | awk '{print $1}' | tr '\n' ' ')"
+  for pid in $ids; do pp=$(awk '/^PPid:/{print $2}' "/proc/$pid/status" 2>/dev/null); case "$ids" in *" $pp "*) ;; *) echo "$pid";; esac; done
+}
+show_tree() { local p; for p in "$@"; do printf '  %-7s state %s  age %ss  %s\n' "$p" "$(state_of "$p")" "$(age_of "$p")" "$(command_of "$p")"; done; }
+copy_state() { (cd "$WORK" && git rev-parse HEAD; git diff --cached | sha256sum; sha256sum blocklist invalid_domains.txt hostlist-compiler-config.json script.sh) | sha256sum; }
+session_of() {  # every process in the same session or process group as $1
+  local d st; for d in /proc/[0-9]*; do st=$(sed 's/.*) //' "$d/stat" 2>/dev/null) || continue; set -- "$1" $st; { [ "$4" = "$1" ] || [ "$5" = "$1" ]; } && echo "${d#/proc/}"; done | sort -n | tr '\n' ' '
 }
 
 other_triggers() {
@@ -106,11 +142,13 @@ credentials() {
 }
 
 do_check() {
+  local p
   echo "Schedule"
   echo "  active legacy lines: $(live_lines)   already retired: $(retired_lines)"
   crontab -l 2>/dev/null | grep -F "$JOB" | sed 's/^/    /'
   echo "  other triggers: $(other_triggers | tr '\n' ' ')"
   echo "Running now"; job_processes | sed 's/^/  /'
+  for p in $(job_roots); do [ "$(age_of "$p")" -ge "$MIN_AGE" ] && echo "  A run has lasted over $((MIN_AGE / 60)) minutes. After disable, use: stuck"; done
   echo "Working copy"
   echo "  branch $(g rev-parse --abbrev-ref HEAD), commit $(g rev-parse --short HEAD), main on GitHub $(main_commit | cut -c1-7)"
   echo "  commits not on GitHub (as last fetched): $(g rev-list --count '@{u}..HEAD' 2>/dev/null || echo unknown)"
@@ -144,14 +182,81 @@ do_disable() {
   echo "Disabled. Saved in $STATE. A run already in progress is still going: next, drain."
 }
 
+do_stuck() {
+  local root tree found=0
+  for root in $(job_roots); do
+    [ "$(age_of "$root")" -ge "$MIN_AGE" ] || continue
+    found=1; tree=$(tree_of "$root")
+    echo "Stuck run:"; show_tree $tree
+    echo "To end exactly this run, after disable:"; echo "  bash legacy-retire.sh terminate $tree"
+  done
+  [ "$found" = 1 ] || echo "No legacy run is older than $((MIN_AGE / 60)) minutes."
+}
+
+# Freeze first, then end the parents before the compiler. If the compiler were ended first, the script would see it
+# exit and go straight on to strip, commit and push.
+do_terminate() {
+  local root="${1:-}" tree p before_copy before_main marks="" parents="" rest="" c1 c2 i running
+  [ -n "$root" ] || die "give the process IDs shown by: stuck"
+  [ -s "$STATE/disabled.at" ] && [ "$(live_lines)" = 0 ] || die "disable the schedule first, or a new run will start"
+  for p in "$@"; do case "$p" in ''|*[!0-9]*) die "not a process ID: $p";; esac; alive "$p" || die "process $p does not exist. Nothing was changed."; done
+  tree=$(tree_of "$root")
+  [ "$(echo $tree | tr ' ' '\n' | sort -n | tr '\n' ' ')" = "$(echo "$@" | tr ' ' '\n' | sort -n | tr '\n' ' ')" ] ||
+    die "the process tree is now: $tree. That is not what you listed. Nothing was changed."
+  [ "$(session_of "$root")" = "$(echo $tree | tr ' ' '\n' | sort -n | tr '\n' ' ')" ] ||
+    die "session and group $root contain $(session_of "$root"), which does not match the tree. Nothing was changed."
+  case " $(job_roots | tr '\n' ' ') " in *" $root "*) ;; *) die "$root is not the top of a legacy run";; esac
+  case "$(command_of "$root")" in *"$JOB"*) ;; *) die "$root was not started from $JOB";; esac
+  for p in $(job_processes | awk '{print $1}'); do case " $tree " in *" $p "*) ;; *) die "another legacy run is active (process $p). Wait for it to finish. Nothing was changed.";; esac; done
+  for p in $tree; do
+    [ "$p" -gt 1 ] && [ "$p" != "$$" ] || die "refusing to act on process $p"
+    case "$(cat "/proc/$p/comm")" in AdGuardHome) die "the tree contains AdGuard Home";; git*) die "git is running in this tree. Nothing was changed.";; esac
+  done
+  [ "$(age_of "$root")" -ge "$MIN_AGE" ] || die "this run is under $((MIN_AGE / 60)) minutes old. Use drain."
+  echo "Watching for activity for $SAMPLE seconds"
+  c1=$(cpu_ticks $tree); sleep "$SAMPLE"; c2=$(cpu_ticks $tree)
+  [ $((c2 - c1)) -le 5 ] || die "the run is using the processor, so it may not be stuck. Nothing was changed."
+
+  { date -u; show_tree $tree; for p in $tree; do echo "--- $p waits in: $(cat "/proc/$p/wchan" 2>/dev/null)"; ls -l "/proc/$p/fd" 2>/dev/null | awk '{print $9, $10, $11}'; done; } > "$STATE/stuck-run.txt" 2>&1
+  before_copy=$(copy_state); before_main=$(main_commit); [ -n "$before_main" ] || die "cannot read main on GitHub. Nothing was changed."
+  for p in $tree; do marks+="$p:$(started "$p") "; done
+  install_guard || die "could not block pushes. No process was touched."
+
+  thaw() { local q; for q in $(echo $tree | tr ' ' '\n' | sort -rn); do kill -CONT "$q" 2>/dev/null; done; }
+  for p in $tree; do [ "$(started "$p")" = "$(echo "$marks" | tr ' ' '\n' | sed -n "s/^$p://p")" ] || die "process $p has changed identity. No process was touched."; done
+  kill -STOP $tree
+  for i in $(seq 50); do running=""; for p in $tree; do [ "$(state_of "$p")" = T ] || running+="$p "; done; [ -z "$running" ] && break; sleep 0.2; done
+  if [ -n "$running" ] || [ "$(tree_of "$root")" != "$tree" ] || [ "$(copy_state)" != "$before_copy" ]; then
+    thaw; die "the tree could not be frozen cleanly (${running:-it changed}). It was left as it was; pushes stay blocked."
+  fi
+  echo "Frozen: $tree"
+
+  for p in $tree; do case "$(command_of "$p")" in *"$JOB"*) parents+="$p ";; *) rest+="$p ";; esac; done
+  kill -KILL $parents
+  for i in $(seq 50); do running=""; for p in $parents; do alive "$p" && running+="$p "; done; [ -z "$running" ] && break; sleep 0.2; done
+  [ -z "$running" ] || die "parent still present: $running. The compiler is still frozen, so nothing can continue. Get help before going on."
+  echo "Ended first, the script itself: $parents"
+  [ -n "$rest" ] && kill -KILL $rest 2>/dev/null
+  for i in $(seq 50); do running=""; for p in $rest; do alive "$p" && running+="$p "; done; [ -z "$running" ] && break; sleep 0.2; done
+  [ -z "$running" ] || die "still present: $running. The script is gone, so nothing can be pushed."
+  echo "Then the compiler and its helpers: $rest"
+
+  sleep 3
+  [ "$(copy_state)" = "$before_copy" ] && ok "no commit, nothing staged, blocklist and invalid_domains.txt untouched" || bad "the working copy changed"
+  [ "$(main_commit)" = "$before_main" ] && ok "main on GitHub has not moved" || bad "main on GitHub has moved"
+  [ -e "$WORK/.git/index.lock" ] && note "a Git lock file remains in the old copy; leave it" || ok "no Git lock left behind"
+  [ "$(adguard_id)" = "$(cat "$STATE/adguard.before")" ] && adguard_answers >/dev/null && ok "AdGuard Home has not restarted and answers DNS" || bad "check AdGuard Home"
+  [ "$BAD" = 0 ] && echo "The stuck run has ended. Next: drain." || return 1
+}
+
 do_drain() {
   [ "$(live_lines)" = 0 ] || die "disable the schedule first"
-  local waited=0 clear=0 now
+  local waited=0 clear=0 now seen=""
   while :; do
     now=$(job_processes)
     if [ -z "$now" ]; then clear=$((clear + 1)); [ "$clear" -ge 3 ] && break
-    else clear=0; echo "$(date +%T) still running:"; echo "$now" | sed 's/^/  /'; fi
-    [ "$waited" -ge "$WAIT" ] && die "still running after $((WAIT / 60)) minutes. Nothing was killed. See 'If a run will not finish' in the procedure."
+    else clear=0; [ "$now" = "$seen" ] || { echo "$(date +%T) waiting for:"; echo "$now" | sed 's/^/  /'; }; seen=$now; fi
+    [ "$waited" -ge "$WAIT" ] && die "still running after $((WAIT / 60)) minutes. Nothing was killed. If one is over an hour old, use: stuck"
     sleep "$PAUSE"; waited=$((waited + PAUSE))
   done
   main_commit > "$STATE/main.before"
@@ -177,14 +282,18 @@ do_backup() {
   echo "Copy $STATE off this container. It may hold a GitHub credential, so keep it private."
 }
 
+install_guard() {
+  our_hook && return 0
+  local h; h=$(hook_path); mkdir -p "$(dirname "$h")" || return 1
+  if [ -e "$h" ]; then mv "$h" "$h.before-retirement" || return 1; fi
+  printf '#!/bin/sh\n# MILLERDNS-RETIRED: the V2 pipeline owns main. See legacy-retire.sh\necho "Push blocked: this working copy is retired." >&2\nexit 1\n' > "$h" && chmod 755 "$h" || return 1
+  echo "Pushes from $WORK are now blocked."
+}
+
 do_guard() {
   [ -f "$STATE/working-copy.tar.gz" ] || die "make the backup first"
-  our_hook && die "the guard is already in place"
-  local h; h=$(hook_path); mkdir -p "$(dirname "$h")"
-  [ -e "$h" ] && mv "$h" "$h.before-retirement"
-  printf '#!/bin/sh\n# MILLERDNS-RETIRED: the V2 pipeline owns main. See legacy-retire.sh\necho "Push blocked: this working copy is retired." >&2\nexit 1\n' > "$h"
-  chmod 755 "$h"
-  echo "Pushes from $WORK are now blocked, even if someone runs script.sh by hand."
+  our_hook && { echo "Pushes are already blocked."; return 0; }
+  install_guard || die "could not install the push block"
 }
 
 do_verify() {
@@ -231,6 +340,7 @@ do_rollback() {
 }
 
 case "${1:-}" in
-  check|disable|drain|backup|guard|verify|rollback) "do_$1";;
-  *) sed -n '2,13p' "$0"; exit 2;;
+  check|disable|stuck|drain|backup|guard|verify|rollback) "do_$1";;
+  terminate) shift; do_terminate "$@";;
+  *) sed -n '2,15p' "$0"; exit 2;;
 esac
