@@ -1,0 +1,353 @@
+{
+ "comment": "required: a failure stops everything. Other lists that fail keep their last published copy.",
+ "profiles": [
+  {
+   "id": "standard",
+   "name": "MillerDNS Standard",
+   "type": "base",
+   "required": true,
+   "description": "Blocks ads, tracking and telemetry with a low risk of breakage.",
+   "audience": "Most homes. Start here.",
+   "sources": [
+    "adguard-dns",
+    "hagezi-multi"
+   ],
+   "min_rules": 250000,
+   "max_rules": 700000,
+   "min_exceptions": 100,
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt",
+    "rules/allow-banking.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/allow/comfort/*.txt",
+    "tests/fixtures/category/dating.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/ads.txt"
+   ]
+  },
+  {
+   "id": "pro",
+   "name": "MillerDNS Pro",
+   "type": "base",
+   "required": false,
+   "description": "Adds stronger tracking protection. A few services may need an exception.",
+   "audience": "People happy to fix the odd problem.",
+   "sources": [
+    "adguard-dns",
+    "hagezi-pro"
+   ],
+   "min_rules": 280000,
+   "max_rules": 800000,
+   "min_exceptions": 100,
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt",
+    "rules/allow-banking.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/ads.txt"
+   ]
+  },
+  {
+   "id": "ultimate",
+   "name": "MillerDNS Ultimate",
+   "type": "base",
+   "required": false,
+   "description": "Blocks aggressively, including error reporting and some app features.",
+   "audience": "Experienced users who expect breakage.",
+   "sources": [
+    "adguard-dns",
+    "hagezi-ultimate"
+   ],
+   "min_rules": 300000,
+   "max_rules": 900000,
+   "min_exceptions": 100,
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt",
+    "rules/allow-banking.txt",
+    "rules/allow-ultimate.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/ads.txt",
+    "tests/fixtures/block/ultimate.txt"
+   ]
+  },
+  {
+   "id": "shield",
+   "name": "MillerDNS Shield",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks malware, phishing and scam sites.",
+   "audience": "Everyone. Recommended with any main list.",
+   "min_rules": 100000,
+   "max_rules": 600000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/adult.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "must_block": [],
+   "sources": [
+    "hagezi-tif-medium"
+   ]
+  },
+  {
+   "id": "family",
+   "name": "MillerDNS Family",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks adult, gambling and dating sites together.",
+   "audience": "Homes with children.",
+   "min_rules": 150000,
+   "max_rules": 900000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/adult.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "includes": [
+    "adult",
+    "gambling",
+    "dating"
+   ]
+  },
+  {
+   "id": "adult",
+   "name": "MillerDNS Adult",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks pornography and other adult sites.",
+   "audience": "Included in Family.",
+   "min_rules": 150000,
+   "max_rules": 700000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/category/adult.txt"
+   ],
+   "sources": [
+    "hagezi-nsfw"
+   ],
+   "subtract": "dating",
+   "subtract_keep": "sex|porn|xxx|fuck|adult|milf|escort|hookup|nude|naked|horny|slut|naughty|shag|swing|cam(s|girl|sex)?\\.|cougar|affair|sniffies|fling|bdsm|fetish|erotic"
+  },
+  {
+   "id": "gambling",
+   "name": "MillerDNS Gambling",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks betting, casino and lottery sites.",
+   "audience": "Included in Family.",
+   "min_rules": 50000,
+   "max_rules": 300000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/adult.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "sources": [
+    "hagezi-gambling-medium"
+   ]
+  },
+  {
+   "id": "dating",
+   "name": "MillerDNS Dating",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks dating sites and apps.",
+   "audience": "Included in Family.",
+   "min_rules": 1000,
+   "max_rules": 20000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/adult.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/category/dating.txt"
+   ],
+   "sources": [
+    "shadowwhisperer-dating"
+   ],
+   "block_files": [
+    "rules/dating.txt"
+   ]
+  },
+  {
+   "id": "iot",
+   "name": "MillerDNS IoT",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks trackers built into TVs, phones, speakers and other devices.",
+   "audience": "Homes with smart TVs or smart speakers.",
+   "min_rules": 1000,
+   "max_rules": 20000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/adult.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/devices.txt"
+   ],
+   "sources": [
+    "native-amazon",
+    "native-apple",
+    "native-huawei",
+    "native-winoffice",
+    "native-samsung",
+    "native-tiktok",
+    "native-lgwebos",
+    "native-roku",
+    "native-vivo",
+    "native-oppo-realme",
+    "native-xiaomi",
+    "smarttv"
+   ],
+   "yield_to_exceptions": true
+  },
+  {
+   "id": "bypass",
+   "name": "MillerDNS Bypass",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks VPNs, proxies, Tor, encrypted DNS and iCloud Private Relay.",
+   "audience": "Networks where filtering must not be avoided.",
+   "min_rules": 8000,
+   "max_rules": 40000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/category/dating.txt",
+    "tests/fixtures/category/adult.txt",
+    "tests/fixtures/category/gambling.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/bypass.txt"
+   ],
+   "sources": [
+    "hagezi-bypass"
+   ]
+  },
+  {
+   "id": "regional",
+   "name": "MillerDNS Regional",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks Chinese and Vietnamese ads and trackers, and Polish scams.",
+   "audience": "People who use sites from these countries.",
+   "min_rules": 50000,
+   "max_rules": 300000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [],
+   "includes": [
+    "regional-china",
+    "regional-vietnam",
+    "regional-poland"
+   ]
+  },
+  {
+   "id": "regional-china",
+   "name": "MillerDNS Regional: China",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks Chinese ads and trackers.",
+   "audience": "Included in Regional.",
+   "min_rules": 50000,
+   "max_rules": 200000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [],
+   "sources": [
+    "china-anti-ad"
+   ]
+  },
+  {
+   "id": "regional-vietnam",
+   "name": "MillerDNS Regional: Vietnam",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks Vietnamese ads and trackers.",
+   "audience": "Included in Regional.",
+   "min_rules": 8000,
+   "max_rules": 60000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [],
+   "sources": [
+    "vietnam-hostsvn"
+   ]
+  },
+  {
+   "id": "regional-poland",
+   "name": "MillerDNS Regional: Poland",
+   "type": "addon",
+   "required": false,
+   "description": "Blocks Polish scam and fraud sites.",
+   "audience": "Included in Regional.",
+   "min_rules": 15000,
+   "max_rules": 100000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [],
+   "sources": [
+    "poland-kadhosts"
+   ]
+  }
+ ]
+}

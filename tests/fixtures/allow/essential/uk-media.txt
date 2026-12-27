@@ -1,0 +1,22 @@
+# UK news and broadcasters
+www.bbc.co.uk
+www.bbc.com
+bbc.co.uk
+ichef.bbci.co.uk
+static.bbci.co.uk
+emp.bbci.co.uk
+open.live.bbc.co.uk
+account.bbc.com
+session.bbc.co.uk
+www.itv.com
+www.channel4.com
+www.channel5.com
+www.uktvplay.co.uk
+www.theguardian.com
+i.guim.co.uk
+www.independent.co.uk
+www.thetimes.com
+www.telegraph.co.uk
+news.sky.com
+www.ft.com
+www.skysports.com

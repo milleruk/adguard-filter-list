@@ -1,0 +1,8 @@
+# Facebook tracking Ultimate must still block
+an.facebook.com
+pixel.facebook.com
+b-graph.facebook.com
+analytics.facebook.com
+tr.facebook.com
+sentry.io
+api.ipify.org

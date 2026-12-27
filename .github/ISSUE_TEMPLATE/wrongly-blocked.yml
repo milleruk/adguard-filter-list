@@ -1,0 +1,45 @@
+name: Report a wrongly blocked site
+description: A site, app or device stopped working because of a MillerDNS list
+title: "Wrongly blocked: "
+labels: ["false positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Send only the blocked name. Please don't paste your query log, IP addresses or account details.
+  - type: input
+    id: host
+    attributes:
+      label: Blocked name
+      description: From the AdGuard Home query log
+      placeholder: api.example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: lists
+    attributes:
+      label: Which MillerDNS lists do you use?
+      multiple: true
+      options: [Standard, Pro, Ultimate, Shield, Family, Adult, Gambling, Dating, IoT, Bypass, Regional, "The original list"]
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule and list shown in the query log
+      placeholder: "||example.com^ from MillerDNS Standard"
+  - type: textarea
+    id: broken
+    attributes:
+      label: What stopped working?
+      placeholder: "The Example app on Android would not sign in"
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: It works after I unblock this name
+          required: true
+        - label: No other block list I use has this name

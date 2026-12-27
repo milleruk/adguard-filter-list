@@ -1,0 +1,100 @@
+name: V2 checks
+
+# Tests only. This workflow has read-only access and cannot publish.
+on:
+  push:
+    branches: [v2-development]
+  pull_request:
+    paths: ['pipeline/**', 'config/**', 'rules/**', 'site/**', 'tests/**', 'tools/**', '.github/workflows/v2-*.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Unit and failure-injection tests
+        run: python -m unittest -v
+      - name: Check configuration
+        run: python -m pipeline check-config
+      - name: Build from live sources
+        run: |
+          python -m pipeline run
+          cat dist/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Rebuild and confirm identical output
+        run: |
+          python -m pipeline build --dist dist2 > /dev/null
+          diff -r dist dist2
+      - name: Assemble the dashboard and lists
+        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA"
+      - name: Subscribe AdGuard Home to every list and resolve fixtures
+        run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
+      - name: Rehearse the private trial, migration and rollback on four AdGuard Home versions
+        run: python tests/launch_check.py --site site_out --v1 blocklist --all-versions
+      - name: Test the dashboard in a browser
+        run: |
+          pip install --quiet playwright==1.56.0
+          python tests/dashboard_check.py site_out
+          python -m pipeline site --live --out site_live > /dev/null
+          python tests/dashboard_check.py site_live
+          python -m pipeline site --preview --out site_preview > /dev/null
+          python tests/preview_check.py site_preview
+      - name: Check the site meets GitHub Pages limits
+        run: |
+          test -z "$(find site_out -type l)"
+          test "$(du -sm site_out | cut -f1)" -lt 900
+          test "$(ls site_out/filters/*.txt | wc -l)" = 14
+          (cd site_out/filters && sha256sum --check --quiet SHA256SUMS)
+      # Packs the site as a deployment would. It has a different name and nothing here deploys it.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: pages-package-test
+          path: site_out
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: millerdns-candidate
+          path: |
+            dist/
+            site_out/
+          retention-days: 14
+
+  hotfix:
+    # Tests the separate V1 hotfix branch without adding anything to it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: v1-main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: hotfix/v1-restore-exceptions
+          path: v1-hotfix
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check the hotfix
+        run: |
+          git -C v1-hotfix rev-parse HEAD
+          PYTHONPATH=. python tests/hotfix_check.py v1-main v1-hotfix

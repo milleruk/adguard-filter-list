@@ -1,0 +1,16 @@
+# Fraud-protection hosts on UK bank domains, allowed in every list. Exact hosts only.
+# Evidence, limits and review date: docs/BANKING.md. Bank analytics and marketing hosts stay blocked.
+@@|wup-16c9d93d.lloydsbank.co.uk^ # Lloyds: BioCatch
+@@|logs-16c9d93d.lloydsbank.co.uk^ # Lloyds: BioCatch
+@@|wup-16c9d93d.halifax-online.co.uk^ # Halifax: BioCatch
+@@|bcdn-16c9d93d.halifax-online.co.uk^ # Halifax: BioCatch
+@@|wup-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland: BioCatch
+@@|bcdn-16c9d93d.bankofscotland.co.uk^ # Bank of Scotland: BioCatch
+@@|wup-16c9d93d.mbna.co.uk^ # MBNA: BioCatch
+@@|bcwup.nationwide.co.uk^ # Nationwide: BioCatch
+@@|cdnbc-wup.firstdirect.com^ # first direct: BioCatch
+@@|cdnbc-logs.hsbc.co.uk^ # HSBC: BioCatch
+@@|cdn.ato.santander.co.uk^ # Santander: BioCatch
+@@|events.ato.santander.co.uk^ # Santander: BioCatch
+@@|log.ato.santander.co.uk^ # Santander: BioCatch
+@@|tags.rbs.co.uk^ # RBS: ThreatMetrix

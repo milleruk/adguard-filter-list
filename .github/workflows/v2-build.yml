@@ -1,0 +1,131 @@
+name: V2 build and publish
+
+# Scheduled runs only start once this file is on the default branch. Even then, nothing is public until
+# the owner sets a repository variable, one for each destination:
+#   MILLERDNS_PAGES_ENABLED  the dashboard and every list on GitHub Pages
+#   V2_PUBLISH_ENABLED       MillerDNS Standard at the original address
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+    inputs:
+      first_migration:
+        description: Replace the V1 list for the first time
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Restore last known good sources
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: state/good
+          key: v2-good-${{ github.run_id }}
+          restore-keys: v2-good-
+      - name: Unit tests
+        run: python -m unittest
+      - name: Fetch, build and validate against the published list
+        run: |
+          mkdir -p published
+          cp state/good/lists/*.txt published/ 2>/dev/null || true
+          if grep -q '^! Profile: standard' blocklist; then cp blocklist published/standard.txt; fi
+          python -m pipeline run --published published
+      - name: Assemble the dashboard and lists
+        env:
+          LIVE: ${{ vars.MILLERDNS_PAGES_ENABLED == 'true' && '--live' || '' }}
+        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA" ${LIVE:+"$LIVE"}
+      - name: Subscribe AdGuard Home to every list and resolve fixtures
+        run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
+      - name: Record last known good sources and lists
+        run: python -m pipeline promote --site site_out
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: state/good
+          key: v2-good-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Report source health
+        if: always()
+        run: |
+          if [ -f dist/summary.md ]; then cat dist/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("state/candidate/health.json")
+          for sid, m in (json.loads(p.read_text()) if p.exists() else {}).items():
+              if m["status"] != "fresh":
+                  print(f"::warning title=Source {sid}::{m['status']}: {m.get('error')}")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: v2-dist
+          path: dist/
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: vars.MILLERDNS_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+        with:
+          path: site_out
+
+  pages:
+    # One deployment replaces the whole site at once, so lists and checksums always match.
+    needs: build
+    if: vars.MILLERDNS_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  publish:
+    needs: build
+    if: vars.V2_PUBLISH_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: v2-dist
+          path: dist
+      - name: Publish Standard at the existing URL, only if its rules changed
+        env:
+          V2_PUBLISH_ENABLED: ${{ vars.V2_PUBLISH_ENABLED }}
+          FIRST_MIGRATION: ${{ inputs.first_migration }}
+        run: |
+          args=()
+          if [ "$FIRST_MIGRATION" = "true" ]; then args+=(--first-migration); fi
+          result=$(python -m pipeline publish --profile standard --target blocklist "${args[@]}")
+          echo "$result"
+          if [ "$result" != "changed" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blocklist
+          git commit -m "Publish Standard $(grep -m1 '^! Version:' blocklist | cut -d' ' -f3)"
+          # A plain push: if main moved meanwhile, this fails and the live list is untouched.
+          git push origin HEAD:main

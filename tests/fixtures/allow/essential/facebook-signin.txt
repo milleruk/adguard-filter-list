@@ -1,0 +1,8 @@
+# Facebook sign-in for websites and apps
+www.facebook.com
+m.facebook.com
+limited.facebook.com
+graph.facebook.com
+connect.facebook.net
+api.facebook.com
+static.xx.fbcdn.net

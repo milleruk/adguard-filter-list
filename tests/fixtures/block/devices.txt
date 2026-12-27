@@ -1,0 +1,8 @@
+# Device telemetry
+logs.roku.com
+scribe.logs.roku.com
+device-metrics-us.amazon.com
+samsungads.com
+lgsmartad.com
+metrics.apple.com
+data.mistat.xiaomi.com
