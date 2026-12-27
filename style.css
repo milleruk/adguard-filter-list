@@ -1,0 +1,24 @@
+@font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--page:#e3ebee;--ink:#0f2f3d;--soft:#46616d;--mill:#134b63;--grain:#f2b632;--rule:#b4c5cc}
+@media (prefers-color-scheme:dark){:root{--page:#0d2430;--ink:#e8f0f3;--soft:#a6bcc6;--mill:#1c5a75;--rule:#3a5866}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--page);color:var(--ink);font:1.125rem/1.55 Atkinson,system-ui,sans-serif;overflow-x:hidden}
+header,main,footer{width:100%;max-width:72rem;margin-inline:auto;padding-inline:1.25rem}
+header{padding-block:1.25rem}
+.brand,h1{font-family:Bricolage,system-ui,sans-serif;letter-spacing:-.02em}
+.brand{margin:0;font-size:1.35rem;font-weight:800}
+main{display:grid;gap:2rem;align-content:center;padding-block:1rem 2.5rem}
+h1{margin:0 0 1.25rem;font-size:clamp(2.6rem,8vw,5rem);line-height:1;font-weight:750;max-width:10ch}
+p{max-width:36rem;margin:0 0 1rem}
+.lead{font-size:1.3rem;line-height:1.45}
+.existing{margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--rule)}
+a{color:inherit;text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--grain);outline-offset:3px}
+footer{padding-block:1.25rem 2rem;color:var(--soft)}
+footer p{margin:0}
+/* The sieve: grains are caught on the mesh, everything else passes. */
+.sieve{display:block;width:min(100%,17rem);height:auto}
+.disc{fill:var(--mill)}.hole{fill:var(--page)}.grain{fill:var(--grain)}
+@media (min-width:56rem){main{grid-template-columns:minmax(0,1fr) minmax(0,27rem);gap:4rem;align-items:center}.sieve{width:100%}}
