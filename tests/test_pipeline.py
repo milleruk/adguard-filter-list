@@ -9,10 +9,11 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from pipeline import build, config, fetch, publish, validate
+from pipeline import build, config, fetch, publish, site, validate
 
 NOW = datetime(2027, 1, 10, tzinfo=timezone.utc)
 ON = {"V2_PUBLISH_ENABLED": "true"}
+SITE = dict(name="MillerDNS", base_url="https://example.invalid", legacy_url="x", repository="x/y", live=False)
 
 
 def listing(prefix, n, extra="", modified="09 Jan 2027 00:00 UTC", declared=None):
@@ -55,9 +56,10 @@ class Pipeline(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.dir)
         self.root, self.state, self.dist = self.dir / "root", self.dir / "state", self.dir / "dist"
-        for d in ("config", "rules", "fx"):
+        for d in ("config", "rules", "fx", "site"):
             (self.root / d).mkdir(parents=True)
         for name, text in {"config/protected-domains.txt": "google.com\n", "rules/allow.txt": "", "rules/block.txt": "",
+                           "rules/allow-banking.txt": "", "config/site.json": json.dumps(SITE), "site/index.html": "<h1>x</h1>",
                            "rules/denied.txt": "@@||adnet.example.org^ # ad network\n", "fx/allow.txt": "www.bank.example\n",
                            "fx/block.txt": "core1.example.net\n"}.items():
             (self.root / name).write_text(text)
@@ -70,7 +72,7 @@ class Pipeline(unittest.TestCase):
                              licence_url="x", homepage="x", attribution="x", min_rules=20), **k)
         self.sources = {"core": src("core", allow_exceptions=True), "extra": src("extra"), "tif": src("tif", exception_guard=True)}
         self.profiles = {"standard": dict(
-            id="standard", name="Standard", description="d", type="base", status="active", sources=["core", "extra"],
+            id="standard", name="Standard", description="d", type="base", required=True, includes=[], audience="a", sources=["core", "extra"],
             upstream_exceptions=True, min_rules=50, max_rules=1000, min_exceptions=1, allow_files=["rules/allow.txt"],
             block_files=["rules/block.txt"], denied_exception_files=["rules/denied.txt"],
             must_allow=["fx/allow.txt"], must_block=["fx/block.txt"])}
@@ -181,6 +183,63 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(health["extra"]["status"], "missing")
         self.assertFalse(report["passed"])
 
+    # --- add-ons
+    def addons(self):
+        def addon(pid, **k):
+            return dict(dict(id=pid, name=pid, description="d", audience="a", type="addon", required=False, includes=[],
+                             min_rules=1, max_rules=1000), **k)
+        base = f"{self.url}/"
+        for sid, text in (("adult", "||sexdate.example^\n||tinder.example^\n||tv.example^\n@@||api.tv.example^\n"), ("dating", "||tinder.example^\n||sexdate.example^\n")):
+            Server.routes["/" + sid] = (200, text)
+            self.sources[sid] = dict(self.sources["extra"], id=sid, url=base + sid, min_rules=1, min_usable_ratio=0.1)
+        self.profiles["adult"] = addon("adult", sources=["adult"], subtract="dating", subtract_keep="sex", yield_to_exceptions=True)
+        self.profiles["dating"] = addon("dating", sources=["dating"])
+        self.profiles["family"] = addon("family", includes=["adult", "dating"], sources=["adult", "dating"])
+
+    def lines(self, pid):
+        return publish.body(self.dist / f"{pid}.txt")
+
+    def test_split_subtract_and_combine(self):
+        self.addons()
+        self.good_run()
+        self.assertEqual(self.lines("adult"), ["||sexdate.example^"])  # dating moved out; explicit site kept in both
+        self.assertEqual(self.lines("dating"), ["||sexdate.example^", "||tinder.example^"])
+        self.assertEqual(self.lines("family"), sorted(set(self.lines("adult")) | set(self.lines("dating"))))
+
+    def assemble(self):
+        return site.assemble(self.sources, self.profiles, self.root, self.state, self.dist, self.dir / "out")
+
+    def test_failing_addon_is_held_at_its_published_copy(self):
+        self.addons()
+        self.good_run()
+        self.assemble()
+        fetch.save_published(self.state, self.dir / "out")
+        before = (self.dir / "out/lists/dating.txt").read_bytes()
+        self.profiles["dating"]["min_rules"] = 500
+        self.run_build()
+        status = {p["id"]: p for p in self.assemble()["profiles"]}
+        self.assertEqual((status["dating"]["state"], status["standard"]["state"]), ("held", "passed"))
+        self.assertEqual(before, (self.dir / "out/lists/dating.txt").read_bytes())
+
+    def test_site_is_not_built_without_a_good_copy_or_when_standard_fails(self):
+        self.addons()
+        self.profiles["dating"]["min_rules"] = 500
+        self.run_build()
+        with self.assertRaisesRegex(site.SiteError, "no earlier published copy"):
+            self.assemble()
+        self.profiles["standard"]["min_rules"] = 900
+        self.run_build()
+        with self.assertRaisesRegex(site.SiteError, "standard did not pass"):
+            self.assemble()
+        self.assertFalse((self.dir / "out").exists())
+
+    def test_exception_may_not_override_shield(self):
+        self.addons()
+        self.profiles["shield"] = dict(self.profiles["dating"], id="shield")
+        (self.root / "rules/allow.txt").write_text("@@||tinder.example^ # test\n")
+        _, _, report = self.run_build()
+        self.assertTrue(any("override MillerDNS Shield" in e for e in report["errors"]), report)
+
     # --- gates
     def test_gate_catches_protected_domain_and_fixture(self):
         Server.routes["/extra"] = (200, listing("extra", 50, "||google.com^\n||bank.example^\n"))
@@ -260,7 +319,7 @@ class Pipeline(unittest.TestCase):
 class RealConfig(unittest.TestCase):
     def test_configuration_loads(self):
         sources, profiles = config.load()
-        self.assertEqual([p for p in profiles if profiles[p]["status"] == "active"], ["standard"])
+        self.assertEqual([p for p in profiles if profiles[p].get("required")], ["standard"])
         self.assertEqual(sources["oisd-big"]["role"], "reference")
 
     def test_unaccepted_licence_is_refused(self):
@@ -279,6 +338,18 @@ class RealConfig(unittest.TestCase):
         for p in profiles.values():
             if p["type"] == "base":
                 self.assertFalse(addons & set(p["sources"]), p["id"])
+
+    def test_every_brand_name_has_its_own_list(self):
+        _, profiles = config.load()
+        names = {p["name"] for p in profiles.values()}
+        for n in ("Standard", "Pro", "Ultimate", "Shield", "Family", "Adult", "Gambling", "Dating", "IoT", "Bypass", "Regional"):
+            self.assertIn(f"MillerDNS {n}", names)
+        self.assertEqual(len(names), len(profiles))
+
+    def test_family_is_exactly_its_three_parts(self):
+        _, profiles = config.load()
+        self.assertEqual(profiles["family"]["includes"], ["adult", "gambling", "dating"])
+        self.assertEqual(set(profiles["family"]["sources"]), {s for c in profiles["family"]["includes"] for s in profiles[c]["sources"]})
 
 
 if __name__ == "__main__":

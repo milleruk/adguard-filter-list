@@ -52,3 +52,10 @@ ABPVN was measured from its repository file, which differs from its Android list
 
 Accepted licences are listed in [LICENCES.md](LICENCES.md). Upstream lists combine many sources themselves; this register
 relies on each upstream's own licence statement and does not audit what lies behind it.
+
+## Dating sources (Phase 2)
+
+| List | Licence | Last change | Domains | Decision |
+| --- | --- | --- | ---: | --- |
+| ShadowWhisperer Dating | Unlicense (public domain) | 16 Dec 2026 | 1,466 | Used |
+| UT1 dating category | CC BY-SA 4.0 | 5 Oct 2026 | 10,548 | Rejected: blocks unrelated sites such as Eventbrite and TV Republika, and porn sites |

@@ -1,8 +1,9 @@
 name: V2 build and publish
 
-# Scheduled runs only start once this file is on the default branch. Even then, the publish job is
-# skipped until the repository variable V2_PUBLISH_ENABLED is 'true', and it uses the 'production'
-# environment, which should be set up to require the owner's approval.
+# Scheduled runs only start once this file is on the default branch. Even then, nothing is public until
+# the owner sets a repository variable, one for each destination:
+#   MILLERDNS_PAGES_ENABLED  the dashboard and every list on GitHub Pages
+#   V2_PUBLISH_ENABLED       MillerDNS Standard at the original address
 on:
   schedule:
     - cron: '23 4 * * *'
@@ -41,12 +42,16 @@ jobs:
         run: python -m unittest
       - name: Fetch, build and validate against the published list
         run: |
-          mkdir -p published && cp blocklist published/standard.txt
+          mkdir -p published
+          cp state/good/lists/*.txt published/ 2>/dev/null || true
+          if grep -q '^! Profile: standard' blocklist; then cp blocklist published/standard.txt; fi
           python -m pipeline run --published published
-      - name: Resolve fixtures through AdGuard Home
-        run: python tests/agh_compat.py --json dist/agh-compat.json
-      - name: Record last known good sources
-        run: python -m pipeline promote
+      - name: Assemble the dashboard and lists
+        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA"
+      - name: Subscribe AdGuard Home to every list and resolve fixtures
+        run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
+      - name: Record last known good sources and lists
+        run: python -m pipeline promote --site site_out
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: state/good
@@ -68,6 +73,26 @@ jobs:
           name: v2-dist
           path: dist/
           retention-days: 30
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: vars.MILLERDNS_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+        with:
+          path: site_out
+
+  pages:
+    # One deployment replaces the whole site at once, so lists and checksums always match.
+    needs: build
+    if: vars.MILLERDNS_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   publish:
     needs: build

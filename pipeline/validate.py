@@ -36,7 +36,7 @@ def validate_profile(profile, stats, sections, health, root, base=None):
     errors, warnings = [], []
     if not stats.get("complete"):
         return [f"incomplete: missing sources {', '.join(stats['missing_sources'])}"], []
-    exc, pat, dom = sections
+    exc, pat, dom = sections[:3]
     n = stats["rules"]
     for sid in profile["sources"]:
         h = health[sid]
@@ -75,6 +75,9 @@ def validate_profile(profile, stats, sections, health, root, base=None):
                 verdict, rule = matcher.match(host)
                 if verdict != "block":
                     errors.append(f"{path.stem}: does not block {host}")
+    guarded = stats.get("addon_overrides", {}).get("shield")
+    if guarded:
+        errors.append(f"exceptions would override MillerDNS Shield: {', '.join(guarded[:5])}")
     if base and base["profile"] == profile["id"]:
         change = n / max(base["rules"], 1) - 1
         if abs(change) > profile.get("block_change", 0.25):
@@ -91,7 +94,7 @@ def validate_all(profiles, stats, built, health, root, published=None):
     for pid, profile in profiles.items():
         base = baseline(Path(published) / f"{pid}.txt") if published else None
         e, w = validate_profile(profile, stats["profiles"][pid], built.get(pid), health, root, base)
-        report[pid] = dict(passed=not e, required=profile["status"] == "active", errors=e, warnings=w)
+        report[pid] = dict(passed=not e, required=profile.get("required", False), errors=e, warnings=w)
     return report
 
 

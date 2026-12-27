@@ -1,0 +1,3 @@
+# Exceptions for Ultimate only. Exact hosts, so other Facebook tracking hosts stay blocked.
+@@|graph.facebook.com^ # "Continue with Facebook" in apps, and the Facebook API
+@@|connect.facebook.net^ # "Continue with Facebook" buttons on websites; Pro does not block it either

@@ -15,6 +15,7 @@ found compatible are accepted. The pipeline refuses to load any other licence.
 | [HaGeZi DoH/VPN/Tor/Proxy Bypass](https://github.com/hagezi/dns-blocklists) | addon | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |
 | [HaGeZi NSFW](https://github.com/hagezi/dns-blocklists) | addon | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |
 | [HaGeZi Gambling (medium)](https://github.com/hagezi/dns-blocklists) | addon | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |
+| [ShadowWhisperer Dating](https://github.com/ShadowWhisperer/BlockLists) | addon | Unlicense | [licence text](https://github.com/ShadowWhisperer/BlockLists/blob/master/LICENSE) | ShadowWhisperer |
 | [HaGeZi native tracker: Amazon](https://github.com/hagezi/dns-blocklists) | device | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |
 | [HaGeZi native tracker: Apple](https://github.com/hagezi/dns-blocklists) | device | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |
 | [HaGeZi native tracker: Huawei](https://github.com/hagezi/dns-blocklists) | device | GPL-3.0 | [licence text](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | HaGeZi |

@@ -1,10 +1,13 @@
 """Load built lists into the real AdGuard Home and resolve the regression fixtures through it.
 
 Everything runs on 127.0.0.1. A stub upstream answers every query, so nothing leaves the machine.
-Usage: python tests/agh_compat.py --dist dist [--v1 FILE] [--json out.json]
+With --site, AdGuard Home subscribes to each list over HTTP, as a user would.
+Usage: python tests/agh_compat.py [--dist dist | --site site_out] [--json out.json]
 """
 import argparse
+import functools
 import hashlib
+import http.server
 import json
 import os
 import socket
@@ -46,10 +49,31 @@ def binary(cache):
     return exe
 
 
-def free_port(kind=socket.SOCK_STREAM):
-    with socket.socket(socket.AF_INET, kind) as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+def free_port():
+    """A port free for both TCP and UDP: AdGuard Home's DNS server needs the same number on each."""
+    for _ in range(100):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as t, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+            t.bind(("127.0.0.1", 0))
+            port = t.getsockname()[1]
+            try:
+                u.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    raise SystemExit("no free port")
+
+
+class NotReady(Exception):
+    pass
+
+
+def serve(folder):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{httpd.server_port}"
 
 
 def stub_dns():
@@ -80,13 +104,13 @@ class AdGuardHome:
     def __init__(self, exe, lists):
         self.tmp = tempfile.TemporaryDirectory()
         work = Path(self.tmp.name)
-        self.dns, self.web = free_port(socket.SOCK_DGRAM), free_port()
-        filters = [dict(enabled=True, url=str(Path(p).resolve()), name=Path(p).stem, id=i + 1) for i, p in enumerate(lists)]
+        self.dns, self.web = free_port(), free_port()
+        filters = [dict(enabled=True, url=p if str(p).startswith("http") else str(Path(p).resolve()), name=Path(p).stem, id=i + 1) for i, p in enumerate(lists)]
         cfg = dict(schema_version=29, users=[], http=dict(address=f"127.0.0.1:{self.web}"),
                    dns=dict(bind_hosts=["127.0.0.1"], port=self.dns, upstream_dns=[f"127.0.0.1:{stub_dns()}"],
                             bootstrap_dns=[f"127.0.0.1:{self.dns}"], ratelimit=0, cache_size=0),
                    filtering=dict(filtering_enabled=True, protection_enabled=True, filters_update_interval=0,
-                                  blocking_mode="default", safe_fs_patterns=[str(Path(p).resolve()) for p in lists]),
+                                  blocking_mode="default", safe_fs_patterns=[str(Path(p).resolve()) for p in lists if not str(p).startswith("http")]),
                    querylog=dict(enabled=False), statistics=dict(enabled=False), filters=filters)
         (work / "AdGuardHome.yaml").write_text(json.dumps(cfg))  # JSON is valid YAML
         self.log = (work / "log").open("w+")
@@ -108,7 +132,9 @@ class AdGuardHome:
             except OSError:
                 continue
         self.log.seek(0)
-        raise SystemExit("AdGuard Home did not become ready:\n" + self.log.read()[-3000:])
+        text = self.log.read()[-3000:]
+        self.close()
+        raise NotReady("AdGuard Home did not become ready:\n" + text)
 
     def api(self, path, body=None):
         req = urllib.request.Request(f"http://127.0.0.1:{self.web}/control/{path}",
@@ -138,7 +164,13 @@ def hosts_for(profile, key):
 
 
 def check(exe, label, files, allow, block, matcher=None):
-    agh = AdGuardHome(exe, files)
+    for attempt in range(3):
+        try:
+            agh = AdGuardHome(exe, files)
+            break
+        except NotReady as e:  # another process can still take the port between the check and the start
+            if attempt == 2:
+                raise SystemExit(str(e))
     try:
         t = time.perf_counter()
         verdict = {h: agh.blocked(h) for _, h in allow + block}
@@ -150,7 +182,7 @@ def check(exe, label, files, allow, block, matcher=None):
             res["matcher_disagreements"] = [h for h, v in verdict.items() if (matcher.match(h)[0] == "block") != v]
     finally:
         agh.close()
-    print(f"{label:22} rules={sum(res['rules_loaded'].values()):>9,} rss={res['rss_mib']}MiB hosts={res['hosts']} "
+    print(f"{label:44} rules={sum(res['rules_loaded'].values()):>9,} rss={res['rss_mib']}MiB hosts={res['hosts']} "
           f"wrongly_blocked={len(res['wrongly_blocked'])} not_blocked={len(res['not_blocked'])} "
           f"disagreements={len(res.get('matcher_disagreements', []))}")
     return res
@@ -159,11 +191,17 @@ def check(exe, label, files, allow, block, matcher=None):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dist", default="dist")
+    p.add_argument("--site", help="test the lists in an assembled site, over HTTP")
     p.add_argument("--cache", default=".agh")
     p.add_argument("--v1", help="also measure a V1 list against the Standard fixtures (informational)")
     p.add_argument("--json")
     a = p.parse_args()
-    exe, (_, profiles), dist = binary(a.cache), config.load(), Path(a.dist)
+    exe, (_, profiles), dist = binary(a.cache), config.load(), Path(a.site or a.dist)
+    dist = dist / "lists" if a.site else dist
+    base_url = serve(dist) if a.site else None
+
+    def at(pid):
+        return f"{base_url}/{pid}.txt" if base_url else dist / f"{pid}.txt"
     out, failed = {}, False
     for pid, profile in profiles.items():
         path = dist / f"{pid}.txt"
@@ -171,13 +209,18 @@ def main():
             continue
         parsed = rules.parse(path.read_text(), "adblock", True, True, True)
         m = rules.Matcher(parsed.domains, parsed.patterns, parsed.exceptions)
-        r = out[pid] = check(exe, pid, [path], hosts_for(profile, "must_allow"), hosts_for(profile, "must_block"), m)
+        r = out[pid] = check(exe, pid, [at(pid)], hosts_for(profile, "must_allow"), hosts_for(profile, "must_block"), m)
         bad = r["wrongly_blocked"] or r["not_blocked"] or r["matcher_disagreements"] or r["rules_loaded"][pid] != parsed.total
-        failed |= bool(bad) and profile["status"] == "active"
+        failed |= bool(bad)
     std = profiles["standard"]
-    if (dist / "security.txt").exists():
-        out["standard+security"] = check(exe, "standard+security", [dist / "standard.txt", dist / "security.txt"],
-                                         hosts_for(std, "must_allow"), hosts_for(std, "must_block"))
+    # Combinations people will use. Add-ons must keep working beside each main list's exceptions.
+    for base in ("standard", "pro", "ultimate"):
+        for extras in (["shield"], ["shield", "family", "iot", "bypass", "regional"]):
+            ids = [base, *extras]
+            ok = [h for h in hosts_for(profiles[extras[-1]], "must_allow")] if len(extras) > 1 else hosts_for(profiles[base], "must_allow")
+            must = [h for i in ids for h in hosts_for(profiles[i], "must_block")]
+            r = out["+".join(ids)] = check(exe, "+".join(ids), [at(i) for i in ids], ok, must)
+            failed |= bool(r["wrongly_blocked"] or r["not_blocked"])
     if a.v1:
         out["v1"] = check(exe, "v1 (informational)", [a.v1], hosts_for(std, "must_allow"), hosts_for(std, "must_block"))
     if a.json:

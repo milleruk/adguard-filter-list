@@ -21,6 +21,7 @@ class Parsed:
     patterns: set = field(default_factory=set)     # wildcards, regex, rules with modifiers, IPs
     exceptions: set = field(default_factory=set)   # @@...
     rejected: dict = field(default_factory=dict)   # reason -> count
+    declined: set = field(default_factory=set)     # valid exceptions from a source that may not supply them
     lines: int = 0
 
     @property
@@ -127,7 +128,11 @@ def parse(text, fmt, allow_patterns=False, allow_exceptions=False, allow_ips=Fal
         if reason:
             out.reject(reason)
         elif exception:
-            out.exceptions.add("@@" + rule) if allow_exceptions else out.reject("exception_not_accepted")
+            if allow_exceptions:
+                out.exceptions.add("@@" + rule)
+            else:
+                out.declined.add("@@" + rule)
+                out.reject("exception_not_accepted")
         elif allow_patterns:
             out.patterns.add(rule)
         else:

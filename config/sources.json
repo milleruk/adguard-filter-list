@@ -111,6 +111,19 @@
    "max_age_days": 45
   },
   {
+   "id": "shadowwhisperer-dating",
+   "name": "ShadowWhisperer Dating",
+   "url": "https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/master/Lists/Dating",
+   "format": "domains",
+   "role": "addon",
+   "licence": "Unlicense",
+   "licence_url": "https://github.com/ShadowWhisperer/BlockLists/blob/master/LICENSE",
+   "homepage": "https://github.com/ShadowWhisperer/BlockLists",
+   "attribution": "ShadowWhisperer",
+   "min_rules": 1000,
+   "max_shrink": 0.3
+  },
+  {
    "id": "native-amazon",
    "name": "HaGeZi native tracker: Amazon",
    "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.amazon.txt",

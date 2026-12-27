@@ -1,10 +1,10 @@
-"""Command line: python -m pipeline {check-config,fetch,build,run,promote,publish,licences}"""
+"""Command line: python -m pipeline {check-config,fetch,build,run,site,promote,publish,licences}"""
 import argparse
 import json
 import sys
 from pathlib import Path
 
-from . import build, config, fetch, publish, validate
+from . import build, config, fetch, publish, site, validate
 
 
 def do_build(a, sources, profiles):
@@ -36,11 +36,17 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="pipeline")
     p.add_argument("--root", default=str(config.ROOT))
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("check-config", "fetch", "build", "run", "promote", "publish", "licences"):
+    for name in ("check-config", "fetch", "build", "run", "site", "promote", "publish", "licences"):
         q = sub.add_parser(name)
         q.add_argument("--state", default="state")
         q.add_argument("--dist", default="dist")
         q.add_argument("--published", help="folder of currently published <profile>.txt files, for regression checks")
+        if name == "site":
+            q.add_argument("--out", default="site_out")
+            q.add_argument("--run-url", default="")
+            q.add_argument("--commit", default="")
+        if name == "promote":
+            q.add_argument("--site", help="also keep this assembled site's lists as the last published copies")
         if name == "publish":
             q.add_argument("--profile", default="standard")
             q.add_argument("--target", required=True)
@@ -65,7 +71,17 @@ def main(argv=None):
             print("refusing to promote: a required profile failed validation", file=sys.stderr)
             return 1
         fetch.promote(a.state)
+        if a.site:
+            fetch.save_published(a.state, a.site)
         print("candidate set recorded as last known good")
+    elif a.cmd == "site":
+        try:
+            status = site.assemble(sources, profiles, a.root, a.state, a.dist, a.out, a.run_url, a.commit)
+        except site.SiteError as e:
+            print(f"SITE NOT BUILT: {e}", file=sys.stderr)
+            return 1
+        for p in status["profiles"]:
+            print(f"{p['id']:18} {p['state']:7} {p['rules']:>9,} {p['url']}")
     elif a.cmd == "publish":
         try:
             changed = publish.publish(a.dist, a.profile, a.target, a.first_migration)

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MillerDNS: filter lists for AdGuard Home</title>
+<meta name="description" content="Free, tested block lists for AdGuard Home. Choose a main list, add the extras you need, and copy the links.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23134b63'/%3E%3Cg fill='%23f2b632'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='21' cy='11' r='3'/%3E%3Ccircle cx='11' cy='21' r='3'/%3E%3Ccircle cx='21' cy='21' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#choose">Skip to the lists</a>
+<p id="preview" class="notice" hidden>Preview. These links do not work yet.</p>
+<header>
+  <a class="brand" href="#top">MillerDNS</a>
+  <p id="build" class="build" role="status">Checking the latest build…</p>
+</header>
+<main id="top">
+  <section class="intro">
+    <h1>Block ads and trackers on every device at home</h1>
+    <p>MillerDNS is a set of free filter lists for AdGuard Home. Choose one main list, add any extras, then copy the links.</p>
+  </section>
+  <noscript><p class="notice">This page needs JavaScript to build your links. The lists are also in the <a href="lists/SHA256SUMS">lists folder</a>.</p></noscript>
+  <form id="choose" class="picker" aria-label="Choose your lists">
+    <div class="choices">
+      <fieldset class="mains"><legend>Choose one main list</legend><div id="mains"></div></fieldset>
+      <fieldset class="extras"><legend>Add any extras</legend><div id="extras"></div></fieldset>
+    </div>
+    <aside class="result" aria-labelledby="yours">
+      <h2 id="yours">Your links</h2>
+      <p id="total"></p>
+      <ul id="links"></ul>
+      <button type="button" id="copy-all">Copy all links</button>
+      <p id="said" class="said" role="status"></p>
+    </aside>
+  </form>
+  <section>
+    <h2>Add them to AdGuard Home</h2>
+    <ol class="steps">
+      <li>Open <strong>Filters</strong>, then <strong>DNS blocklists</strong>.</li>
+      <li>Select <strong>Add blocklist</strong>, then <strong>Add a custom list</strong>.</li>
+      <li>Paste a link and save. Repeat for each link.</li>
+    </ol>
+    <p>If a site stops working, open the AdGuard Home query log, find the blocked name and select <strong>Unblock</strong>.</p>
+  </section>
+  <section>
+    <h2>All lists</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="All lists"><table id="lists">
+      <thead><tr><th scope="col">List</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col">Rules changed</th><th scope="col">Checks</th><th scope="col"><span class="vh">Link</span></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Where the rules come from</h2>
+    <p id="health"></p>
+    <details><summary>Show every source</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
+      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><th scope="col">Status</th></tr></thead><tbody></tbody></table></div></details>
+  </section>
+  <section>
+    <h2>Good to know</h2>
+    <p id="legacy"></p>
+    <p>Lists check whether a name should be blocked. They cannot see inside apps, so some ads will still appear. Family is a helpful filter, not a guarantee, so use it alongside your devices' own parental controls.</p>
+  </section>
+</main>
+<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page loads no trackers. It asks GitHub for the latest build result.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

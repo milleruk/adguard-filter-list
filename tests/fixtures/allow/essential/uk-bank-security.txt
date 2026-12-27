@@ -1,0 +1,15 @@
+# Fraud-protection hosts on UK bank domains (see rules/allow-banking.txt)
+wup-16c9d93d.lloydsbank.co.uk
+logs-16c9d93d.lloydsbank.co.uk
+wup-16c9d93d.halifax-online.co.uk
+bcdn-16c9d93d.halifax-online.co.uk
+wup-16c9d93d.bankofscotland.co.uk
+bcdn-16c9d93d.bankofscotland.co.uk
+wup-16c9d93d.mbna.co.uk
+bcwup.nationwide.co.uk
+cdnbc-wup.firstdirect.com
+cdnbc-logs.hsbc.co.uk
+cdn.ato.santander.co.uk
+events.ato.santander.co.uk
+log.ato.santander.co.uk
+tags.rbs.co.uk

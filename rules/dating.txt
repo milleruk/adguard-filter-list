@@ -1,0 +1,20 @@
+# Dating services missing from the upstream dating list.
+||gotinder.com^ # Tinder API
+||tindersparks.com^ # Tinder
+||grindr.com^ # Grindr
+||grindr.mobi^ # Grindr API
+||feeld.co^ # Feeld
+||muzz.com^ # Muzz
+||taimi.com^ # Taimi
+||hornet.com^ # Hornet
+||scruff.com^ # Scruff
+||romeo.com^ # Romeo
+||thaifriendly.com^ # ThaiFriendly
+||mamba.ru^ # Mamba
+||muslima.com^ # Muslima
+||datemyage.com^ # DateMyAge
+||plentyoffish.com^ # Plenty of Fish
+||parship.co.uk^ # Parship
+||ourtime.co.uk^ # Ourtime
+||elitesingles.co.uk^ # EliteSingles
+||silversingles.co.uk^ # SilverSingles

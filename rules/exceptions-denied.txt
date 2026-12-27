@@ -14,3 +14,6 @@
 @@|cdn.taboola.com^| # Taboola ad network; HaGeZi Multi blocks the whole domain
 @@|api.taboola.com^| # As above
 @@||content.viralize.tv^| # Viralize video advertising
+@@||proto2ad.durasite.net^| # Ad server; no functional reason found
+@@||sax.sina.com.cn^| # Sina ad exchange
+@@||sponsor.nitropay.com^| # NitroPay ad network

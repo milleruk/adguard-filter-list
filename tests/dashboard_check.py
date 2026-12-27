@@ -1,0 +1,56 @@
+"""Behaviour checks for the dashboard, in a real browser: python tests/dashboard_check.py site_out"""
+import json
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from agh_compat import serve  # noqa: E402
+
+site = Path(sys.argv[1])
+status = json.loads((site / "status.json").read_text())
+url = serve(site) + "/"
+names = lambda page: [e.inner_text() for e in page.query_selector_all("#links strong")]  # noqa: E731
+try:
+    launch = dict(channel="chrome")
+    with sync_playwright() as p:
+        p.chromium.launch(**launch).close()
+except Exception:
+    launch = {}
+with sync_playwright() as p:
+    browser = p.chromium.launch(**launch)
+    page = browser.new_context(viewport=dict(width=390, height=844), permissions=["clipboard-read", "clipboard-write"]).new_page()
+    errors, outside = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda r: None if r.url.startswith((url, "data:")) else outside.append(r.url))
+    page.goto(url)
+    page.wait_for_selector("#links li")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390, "page scrolls sideways on a phone"
+    assert names(page) == ["MillerDNS Standard", "MillerDNS Shield"]
+    page.click("#copy-all")
+    got = page.evaluate("navigator.clipboard.readText()").split("\n")
+    assert got == [x["url"] for i in ("standard", "shield") for x in status["profiles"] if x["id"] == i], got
+    page.check("input[value=adult]")
+    page.check("input[value=family]")
+    assert names(page)[2:] == ["MillerDNS Family"] and page.is_disabled("input[value=dating]")
+    page.uncheck("input[value=family]")
+    assert names(page)[2:] == ["MillerDNS Adult"], "earlier choices are restored"
+    assert len(page.query_selector_all("#lists tbody tr")) == len(status["profiles"])
+    assert len(page.query_selector_all("#sources tbody tr")) == len(status["sources"])
+    assert page.is_visible("#preview") != status["live"]
+    assert not errors and not outside, (errors, outside)
+    # Bad news must be shown.
+    bad = json.loads(json.dumps(status))
+    bad["profiles"][-1]["state"], bad["live"] = "held", True
+    page.route("**/status.json", lambda r: r.fulfill(json=bad))
+    page.route("https://api.github.com/**", lambda r: r.fulfill(json=dict(workflow_runs=[dict(conclusion="failure")])))
+    page.goto(url)
+    page.wait_for_function("document.querySelector('#build').textContent.includes('latest build failed')")
+    assert "On hold" in page.inner_text("#lists")
+    page.unroute("**/status.json")
+    page.route("**/status.json", lambda r: r.fulfill(status=500))
+    page.goto(url)
+    page.wait_for_function("document.querySelector('#build').textContent.includes('could not be loaded')")
+    browser.close()
+print("dashboard OK")

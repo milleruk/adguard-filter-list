@@ -5,7 +5,7 @@ on:
   push:
     branches: [v2-development]
   pull_request:
-    paths: ['pipeline/**', 'config/**', 'rules/**', 'tests/**', '.github/workflows/v2-*.yml']
+    paths: ['pipeline/**', 'config/**', 'rules/**', 'site/**', 'tests/**', '.github/workflows/v2-*.yml']
   workflow_dispatch:
 
 permissions:
@@ -38,11 +38,45 @@ jobs:
         run: |
           python -m pipeline build --dist dist2 > /dev/null
           diff -r dist dist2
-      - name: Resolve fixtures through AdGuard Home
-        run: python tests/agh_compat.py --json dist/agh-compat.json
+      - name: Assemble the dashboard and lists
+        run: python -m pipeline site --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --commit "$GITHUB_SHA"
+      - name: Subscribe AdGuard Home to every list and resolve fixtures
+        run: python tests/agh_compat.py --site site_out --json dist/agh-compat.json
+      - name: Test the dashboard in a browser
+        run: |
+          pip install --quiet playwright==1.56.0
+          python tests/dashboard_check.py site_out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: v2-candidate
-          path: dist/
+          name: millerdns-candidate
+          path: |
+            dist/
+            site_out/
           retention-days: 14
+
+  hotfix:
+    # Tests the separate V1 hotfix branch without adding anything to it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: v1-main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: hotfix/v1-restore-exceptions
+          path: v1-hotfix
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check the hotfix
+        run: |
+          git -C v1-hotfix rev-parse HEAD
+          PYTHONPATH=. python tests/hotfix_check.py v1-main v1-hotfix

@@ -16,46 +16,12 @@
 
 ## Part 1: find the job (read-only)
 
-Run as root, or with `sudo`, and keep the output. **Check it for tokens before sharing it.**
+Run [`tools/server-check.sh`](../tools/server-check.sh) as root. It only reads. It masks tokens, passwords, email and IP
+addresses, but **read the output before sharing it**.
 
 ```bash
-# Which machine is this, and is the working copy here?
-hostname; date -u; timedatectl | grep 'Time zone'
-ls -ld /home/adguard-filter-list /opt/adguard-filter-list 2>/dev/null
-
-# Scheduler: cron
-for u in $(cut -d: -f1 /etc/passwd); do crontab -l -u "$u" 2>/dev/null | sed "s/^/$u: /"; done | grep -v ': #'
-grep -rn 'adguard\|hostlist\|script.sh' /etc/cron* /var/spool/cron 2>/dev/null
-
-# Scheduler: systemd, containers
-systemctl list-timers --all --no-pager
-grep -rln 'adguard-filter\|hostlist-compiler' /etc/systemd /usr/lib/systemd 2>/dev/null
-docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' 2>/dev/null
-
-# The code that writes invalid_domains.txt
-grep -rIl --exclude-dir=node_modules --exclude-dir=.git 'invalid_domains' /home /opt /root /usr/local /etc 2>/dev/null
-
-# Does the server run the repository's script unmodified?
-cd /home/adguard-filter-list
-git status --short; git log -1 --oneline; git diff HEAD -- script.sh hostlist-compiler-config.json
-sha256sum script.sh    # repository version: 55238410a4b4e42d1a1641c9c6129f59635f64a7b432c7aa8775fc8509f92f5d
-
-# Tool versions
-hostlist-compiler --version; node --version; npm ls -g --depth=0
-
-# How it authenticates. Prints the type only, with any embedded token masked.
-git remote get-url origin | sed -E 's#//[^@/]+@#//***@#'
-git config --get credential.helper; ls -l ~/.ssh/*.pub 2>/dev/null
-
-# Recent runs
-journalctl -u cron -u crond --since '2 days ago' --no-pager 2>/dev/null | grep -i 'adguard\|script' | tail -20
-```
-
-To see why the compile fails without touching the live folder:
-
-```bash
-T=$(mktemp -d); cp /home/adguard-filter-list/hostlist-compiler-config.json "$T"; cd "$T"
-hostlist-compiler -c hostlist-compiler-config.json -o test.txt > run.log 2>&1; echo "exit $?"; tail -5 run.log
+sudo bash server-check.sh > server-check.txt 2>&1
+less server-check.txt
 ```
 
 ## Part 2: what to send back
@@ -69,7 +35,7 @@ hostlist-compiler -c hostlist-compiler-config.json -o test.txt > run.log 2>&1; e
 ## Part 3: controlled handover (needs approval, in this order)
 
 1. Tag the current list: `git tag v1-final 47a7ee5 && git push origin v1-final`. Use the newer commit if the hotfix is merged.
-2. Merge V2 with `V2_PUBLISH_ENABLED` unset. Scheduled builds run and report, but nothing publishes.
+2. Merge V2 with both `MILLERDNS_PAGES_ENABLED` and `V2_PUBLISH_ENABLED` unset. Scheduled builds run and report, but nothing publishes.
 3. Watch at least seven clean daily runs.
 4. Pause the server job by commenting out its schedule. Keep the script and folder.
 5. Wait 24 hours and confirm that no commits arrive from the server.

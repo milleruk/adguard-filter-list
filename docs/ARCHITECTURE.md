@@ -1,4 +1,4 @@
-# V2 pipeline
+# MillerDNS pipeline
 
 Python 3.11 or later, standard library only.
 
@@ -6,6 +6,7 @@ Python 3.11 or later, standard library only.
 fetch -> candidate/ -> build -> validate -> AdGuard Home test -> promote -> good/
             ^                                                        |
             +------------ last known good copy, on failure ----------+
+                                                  site -> GitHub Pages (off by default)
                                                   publish (off by default) -> blocklist
 ```
 
@@ -13,10 +14,12 @@ fetch -> candidate/ -> build -> validate -> AdGuard Home test -> promote -> good
 | --- | --- |
 | `python -m pipeline run` | Fetch, build and validate into `dist/` |
 | `python -m pipeline build` | Rebuild from saved copies, with no network |
+| `python -m pipeline site` | Assemble the dashboard and lists into `site_out/` |
 | `python -m pipeline promote` | Save the current copies as last known good; refuses if a gate failed |
 | `python -m pipeline publish --target blocklist` | Place Standard; refuses unless switched on and passed |
 | `python -m unittest` | Unit and failure-injection tests |
-| `python tests/agh_compat.py` | Resolve fixtures through the real AdGuard Home |
+| `python tests/agh_compat.py --site site_out` | Subscribe the real AdGuard Home to every list and resolve fixtures |
+| `python tests/dashboard_check.py site_out` | Test the dashboard in a browser |
 
 ## Source checks
 

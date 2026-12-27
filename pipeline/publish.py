@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from . import build
+from .build import body_hash
 from .validate import baseline
 
 
@@ -30,7 +30,7 @@ def publish(dist, profile, target, first_migration=False, env=os.environ):
     current = baseline(target)
     if current and current["profile"] != profile and not first_migration:
         raise PublishError(f"{target.name} is not a V2 {profile} list; the first migration needs --first-migration")
-    if current and current["profile"] == profile and build.body_hash(body(target)) == stats["body_sha256"]:
+    if current and current["profile"] == profile and body_hash(body(target)) == stats["body_sha256"]:
         return False  # same rules: no write, so no commit
     tmp = target.with_name(f".{target.name}.tmp")
     with tmp.open("wb") as f:

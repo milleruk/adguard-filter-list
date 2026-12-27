@@ -2,3 +2,8 @@
 /dist/
 /.agh/
 __pycache__/
+/site_out/
+/v1-main/
+/v1-hotfix/
+/published/
+/dist2/
