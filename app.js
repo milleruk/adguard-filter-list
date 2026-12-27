@@ -52,6 +52,13 @@
   function start(s) {
     const preview = s.preview !== false || s.live !== true;
     const url = (p) => !preview && https(p.url) ? p.url : null;
+    const plannedUrl = (p) => /^[a-z0-9-]+$/.test(p.id) ? `https://dns.miller.host/filters/${p.id}.txt` : null;
+    const endpoint = (p) => {
+      const actual = url(p);
+      if (actual) return el("code", {className:"subscription-url",textContent:actual});
+      const planned = plannedUrl(p);
+      return planned ? el("div", {className:"planned-endpoint"},el("span",{className:"endpoint-label",textContent:"Planned URL · not active"}),el("code",{className:"subscription-url",textContent:planned})) : el("span",{textContent:"Link available at launch"});
+    };
     const repo = /^[\w.-]+\/[\w.-]+$/.test(s.repository || "") ? s.repository : "milleruk/adguard-filter-list";
     const tested = day(s.checked);
     const by = Object.fromEntries(s.profiles.map(p => [p.id,p]));
@@ -126,7 +133,8 @@
       $("#total-note").textContent = `${preview ? "Test build" : "Selected lists"} · ${size(bytes)} total. Rules are summed and may overlap.`;
       $("#links").replaceChildren(...chosen.map(p => el("li",{},
         el("div",{},el("strong",{textContent:p.name}),copyButton(p)),
-        url(p) ? el("code",{textContent:url(p)}) : el("span",{textContent:`${num(p.rules)} rules · ${size(p.bytes)}`})
+        endpoint(p),
+        el("span",{textContent:`${num(p.rules)} rules · ${size(p.bytes)}`})
       )));
       const links = chosen.map(url);
       const ready = links.every(Boolean);
@@ -141,13 +149,13 @@
     refresh();
 
     const names = Object.fromEntries(s.sources.map(x=>[x.id,x.name]));
-    $("#tested").textContent = preview ? `Validation snapshot from ${tested}. Rule counts and sizes are test figures and may change before launch.` : `Published build · ${tested}`;
+    $("#tested").textContent = preview ? `Validation snapshot from ${tested}. Rule counts and sizes are test figures and may change before launch. Planned URLs are shown for reference only.` : `Published build · ${tested}`;
     if (!preview) {
       $("#source-heading").textContent = "Updated";
       $("#source-heading").after(el("th",{scope:"col",textContent:"Status"}));
     }
     $("#lists tbody").append(...s.profiles.map(p=>el("tr",{},
-      el("th",{scope:"row"},p.name,el("small",{textContent:p.id === "bypass" ? "Blocks known bypass-service domains." : p.description})),
+      el("th",{scope:"row"},p.name,el("small",{textContent:p.id === "bypass" ? "Blocks known bypass-service domains." : p.description}),endpoint(p)),
       el("td",{className:"n",textContent:num(p.rules)}),
       el("td",{className:"n",textContent:size(p.bytes)}),
       ...(preview ? [el("td",{textContent:grouped(p.sources.map(i=>names[i]))})] :
