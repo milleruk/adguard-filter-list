@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from agh_compat import serve  # noqa: E402
@@ -34,6 +34,7 @@ with sync_playwright() as p:
     expected = [x["url"] for i in ("standard", "shield") for x in status["profiles"] if x["id"] == i]
     if status["live"]:
         page.click("#copy-all")
+        expect(page.locator("#said")).to_contain_text("links copied")
         got = page.evaluate("navigator.clipboard.readText()").split("\n")
         assert got == expected, got
         assert [a.get_attribute("href") for a in page.query_selector_all("#links a.subscription-url")] == expected
@@ -69,11 +70,11 @@ with sync_playwright() as p:
     page.route("**/status.json", lambda r: r.fulfill(json=bad))
     page.route("https://api.github.com/**", lambda r: r.fulfill(json=dict(workflow_runs=[dict(conclusion="failure")])))
     page.goto(url)
-    page.wait_for_function("document.querySelector('#build').textContent.includes('latest build failed')")
+    expect(page.locator("#build")).to_contain_text("latest build failed", timeout=10000)
     assert "On hold" in page.inner_text("#lists")
     page.unroute("**/status.json")
     page.route("**/status.json", lambda r: r.fulfill(status=500))
     page.goto(url)
-    page.wait_for_function("document.querySelector('#build').textContent.includes('could not be loaded')")
+    expect(page.locator("#build")).to_contain_text("could not be loaded", timeout=10000)
     browser.close()
 print("dashboard OK")
