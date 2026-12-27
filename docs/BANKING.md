@@ -3,7 +3,7 @@
 **Status: provisionally accepted. Purpose verified by DNS on 27 December 2026. Effect on real banking apps not yet tested.**
 
 Fourteen exact hosts are allowed in every list (`rules/allow-banking.txt`). HaGeZi Ultimate blocks 13 of them, and HaGeZi
-Multi and Pro block `tags.rbs.co.uk`.
+Multi and Pro block three: `tags.rbs.co.uk`, `bcdn-16c9d93d.bankofscotland.co.uk` and `log.ato.santander.co.uk`.
 
 ## Evidence
 

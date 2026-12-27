@@ -91,7 +91,7 @@ Devices remember blocked answers for a short time. If a site still fails after `
 2. In the trial folder run `python3 -m http.server 8099 --directory filters`. In AdGuard Home choose **Add blocklist**,
    **Add manually** and enter `http://COMPUTER-IP:8099/standard.txt`. Repeat for `shield.txt`, then stop the server.
 3. **Settings**, **Clients**, **Add client**: enter a name and the device's IP address, switch off **Use global settings for
-   Protection**, and switch on **Filter requests** for it.
+   Protection**, open **Protection** just below, switch on **Filter requests**, and save.
 4. To undo: delete the client, remove the two lists and switch your old lists back on.
 
 Before version 1.0 the names differ: **DNS blocklists**, **Add a custom list**, and **Client settings**.
