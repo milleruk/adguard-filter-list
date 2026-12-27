@@ -49,7 +49,7 @@ with sync_playwright() as p:
         page.on("request", lambda r: None if r.url.startswith((url, "data:")) else problems.append(r.url))
         page.goto(url)
         page.wait_for_selector("#links li")
-        assert page.evaluate("document.documentElement.scrollWidth") <= width, f"{name}: page scrolls sideways"
+        assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, page.evaluate("""() => ({viewport: innerWidth, doc: document.documentElement.scrollWidth, overflow: [...document.querySelectorAll('body *')].filter(e => {const r=e.getBoundingClientRect();return r.width && r.right > innerWidth + 1 && !e.closest('.scroll')}).slice(0, 15).map(e => ({tag:e.tagName,id:e.id,cls:e.className,right:Math.round(e.getBoundingClientRect().right)}))})"""))
         for box in page.query_selector_all("#extras input:not(:disabled)"):  # choosing lists never enables anything
             if not box.is_disabled():
                 box.check()

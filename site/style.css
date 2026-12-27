@@ -27,3 +27,6 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px 50px}.hero{padding:62px 0
 
 /* The public beta exposes live, validated subscription links only. */
 a.subscription-url{text-decoration:underline;text-underline-offset:2px}.result li a.subscription-url{margin:7px 0 3px}#lists a.subscription-url{margin-top:7px}.notice#beta strong{color:var(--accent-text)}.notice#beta .status-dot{color:var(--accent)}
+
+/* Keep wide tables locally scrollable and their clipped labels inside the scroll container. */
+.scroll{position:relative;max-width:100%;min-width:0}.section-heading>div,.hero-content,.validation,.choices,.result{min-width:0}.notice-detail,#legacy code{overflow-wrap:anywhere;min-width:0}.result li>div:not(.planned-endpoint){min-width:0}.result li .copy-button{flex-shrink:0}@media(max-width:820px){.hero,.picker{grid-template-columns:minmax(0,1fr)}}@media(max-width:540px){#mains,#extras,.method-grid,.setup-grid{grid-template-columns:minmax(0,1fr)}}

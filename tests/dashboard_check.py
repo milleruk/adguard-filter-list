@@ -29,7 +29,7 @@ with sync_playwright() as p:
     page.route("https://api.github.com/**", lambda r: r.fulfill(json=dict(workflow_runs=[dict(conclusion="success")])))
     page.goto(url)
     page.wait_for_selector("#links li")
-    assert page.evaluate("document.documentElement.scrollWidth") <= 390, "page scrolls sideways on a phone"
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390, page.evaluate("""() => ({viewport: innerWidth, doc: document.documentElement.scrollWidth, overflow: [...document.querySelectorAll('body *')].filter(e => {const r=e.getBoundingClientRect();return r.width && r.right > innerWidth + 1 && !e.closest('.scroll')}).slice(0, 15).map(e => ({tag:e.tagName,id:e.id,cls:e.className,right:Math.round(e.getBoundingClientRect().right)}))})""")
     assert names(page) == ["MillerDNS Standard", "MillerDNS Shield"]
     expected = [x["url"] for i in ("standard", "shield") for x in status["profiles"] if x["id"] == i]
     if status["live"]:
