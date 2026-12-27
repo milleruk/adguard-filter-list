@@ -33,4 +33,4 @@
 | 29 | 27 Dec 2026 | Banking exceptions accepted provisionally (decision 22) | Owner | Purpose since verified by DNS; see BANKING.md |
 | 30 | 27 Dec 2026 | Trial on the owner's AdGuard Home, filtering only chosen devices | Owner | Filtering stays off globally |
 | 31 | 27 Dec 2026 | Main test version is AdGuard Home v1.0.3; also v1.1.0-b.3, v0.107.80 and v0.107.65 | Adopted | Phases 1 and 2 used v0.107.80, which was no longer the current release |
-| 32 | 27 Dec 2026 | Cloudflare proxy stays off for `dns.miller.host` | Proposed | Protects certificate renewal |
+| 32 | 27 Dec 2026 | Cloudflare proxy stays off for `dns.miller.host` | Done by owner | Protects certificate renewal |

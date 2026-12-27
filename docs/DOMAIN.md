@@ -1,6 +1,6 @@
 # dns.miller.host
 
-**Domain verified. Pages is prepared but not activated.**
+**DNS is ready. Pages is prepared but not activated.**
 
 | Address | Content |
 | --- | --- |
@@ -15,8 +15,8 @@
 | Item | State |
 | --- | --- |
 | Domain verified on GitHub | Done by the owner. TXT `_github-pages-challenge-milleruk.dns.miller.host` is public. |
-| `dns.miller.host` record | Present. It reaches GitHub Pages, which answers "There isn't a GitHub Pages site here". |
-| Cloudflare proxy | **On. Change it to DNS only.** |
+| `dns.miller.host` record | CNAME to `milleruk.github.io`, which resolves to GitHub's four IPv4 addresses. No IPv6 (AAAA) answer. |
+| Cloudflare proxy | Off (DNS only). Changed by the owner and rechecked in public DNS. |
 | CAA record | None, so nothing stops GitHub from getting a certificate |
 | Pages in the repository | Not enabled |
 
@@ -31,7 +31,7 @@ GitHub Pages serves only a website. If you may want a public DNS service later, 
 | Type | Name | Content | Proxy | TTL | Action |
 | --- | --- | --- | --- | --- | --- |
 | TXT | `_github-pages-challenge-milleruk.dns` | The code from GitHub | n/a | Auto | Keep permanently |
-| CNAME | `dns` | `milleruk.github.io` | **DNS only** (grey cloud) | Auto | Turn the proxy off; confirm the content |
+| CNAME | `dns` | `milleruk.github.io` | **DNS only** (grey cloud) | Auto | Done. Keep the proxy off. |
 
 Leave the `*.miller.host` wildcard alone. The specific `dns` record takes priority over it.
 
@@ -42,7 +42,7 @@ the first certificate and later renewals can fail. The proxy also adds a second 
 
 Do steps 2 to 6 only after launch stage 3 is approved.
 
-1. **Cloudflare:** set the `dns` record to **DNS only**. Safe to do now.
+1. **Cloudflare:** set the `dns` record to **DNS only**. Done.
 2. **Repository, Settings, Pages, Source:** choose **GitHub Actions**.
 3. **Same page, Custom domain:** `dns.miller.host`, then **Save**. Wait for the DNS check to pass.
 4. **Settings, Environments, `github-pages`:** allow deployments from `main` only.
