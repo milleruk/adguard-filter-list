@@ -50,6 +50,8 @@ jobs:
           python tests/dashboard_check.py site_out
           python -m pipeline site --live --out site_live > /dev/null
           python tests/dashboard_check.py site_live
+          python -m pipeline site --preview --out site_preview > /dev/null
+          python tests/preview_check.py site_preview
       - name: Check the site meets GitHub Pages limits
         run: |
           test -z "$(find site_out -type l)"

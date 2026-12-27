@@ -54,7 +54,11 @@ legend{font-size:1.6rem;font-weight:700;padding:0;margin-bottom:.75rem}
 .result li div{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .result code{display:block;font:.875rem/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
 button{font:700 1rem/1 Atkinson,system-ui,sans-serif;min-height:2.75rem;padding:.6rem 1rem;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-#copy-all{width:100%;background:var(--grain);border-color:var(--grain);color:#10242d}
+button:disabled{cursor:not-allowed;border-style:dashed;opacity:.85}
+.pill{display:inline-block;padding:.1rem .6rem;border:1px solid currentColor;font-weight:700;white-space:nowrap;color:var(--ink)}
+.tested{padding:.75rem 1rem;border-left:.35rem solid var(--grain);background:var(--sheet)}
+#copy-all{width:100%}
+#copy-all:not(:disabled){background:var(--grain);border-color:var(--grain);color:#10242d}
 .said{min-height:1.6em;margin:.6rem 0 0}
 .steps{padding-left:1.4rem}.steps li{margin-bottom:.35rem}
 .guide{margin:0 0 1rem;max-width:65ch}.guide div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;padding:.7rem 0;border-top:1px solid var(--line)}.guide dt{font-weight:700}.guide dd{margin:0}
@@ -63,6 +67,9 @@ a.button{display:inline-block;padding:.75rem 1rem;border:2px solid currentColor;
 table{border-collapse:collapse;width:100%;min-width:44rem}
 th,td{text-align:left;vertical-align:top;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
 thead th{white-space:nowrap;color:var(--soft)}
+#lists tbody th{min-width:17rem}
+fieldset>.who{color:var(--soft);margin-bottom:.9rem}
+tbody th .pill{margin-top:.4rem;font-size:1rem}
 tbody th small{display:block;font-weight:400;font-size:1rem;color:var(--soft);max-width:34ch}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ok{color:var(--good);font-weight:700}.warn{color:var(--bad);font-weight:700}

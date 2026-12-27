@@ -3,39 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>MillerDNS: filter lists for AdGuard Home</title>
-<meta name="description" content="Free, tested block lists for AdGuard Home. Choose a main list, add the extras you need, and copy the links.">
+<meta name="description" content="Free, tested block lists for AdGuard Home. <!--live-->Choose a main list, add the extras you need, and copy the links.<!--/live--><!--preview-->Public preview: the lists are not available yet.<!--/preview-->">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23134b63'/%3E%3Cg fill='%23f2b632'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='21' cy='11' r='3'/%3E%3Ccircle cx='11' cy='21' r='3'/%3E%3Ccircle cx='21' cy='21' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#choose">Skip to the lists</a>
-<p id="preview" class="notice" hidden>Preview. These links do not work yet.</p>
+<!--live--><p id="preview" class="notice" hidden>Preview. These links do not work yet.</p><!--/live--><!--preview--><p id="preview" class="notice">Public preview. The filter lists are not available yet, so nothing here can be installed.</p><!--/preview-->
 <header>
   <a class="brand" href="#top">MillerDNS</a>
-  <p id="build" class="build" role="status">Checking the latest build…</p>
+  <!--live--><p id="build" class="build" role="status">Checking the latest build…</p><!--/live--><!--preview--><p id="build" class="build">Coming soon</p><!--/preview-->
 </header>
 <main id="top">
   <section class="intro">
     <h1>Block ads and trackers on every device at home</h1>
-    <p>MillerDNS is a set of free filter lists for AdGuard Home. Choose one main list, add any extras, then copy the links.</p>
+    <p>MillerDNS is a set of free filter lists for AdGuard Home. <!--live-->Choose one main list, add any extras, then copy the links.<!--/live--><!--preview-->Choose one main list and add the extras you want. Look around now; you can install them when they launch.<!--/preview--></p>
   </section>
-  <noscript><p class="notice">This page needs JavaScript to build your links. The lists are also in the <a href="filters/SHA256SUMS">filters folder</a>.</p></noscript>
+  <!--live--><noscript><p class="notice">This page needs JavaScript to build your links. The lists are also in the <a href="filters/SHA256SUMS">filters folder</a>.</p></noscript><!--/live--><!--preview--><noscript><p class="notice">This page needs JavaScript to show the lists.</p></noscript><!--/preview-->
   <form id="choose" class="picker" aria-label="Choose your lists">
     <div class="choices">
-      <fieldset class="mains"><legend>Choose one main list</legend><div id="mains"></div></fieldset>
-      <fieldset class="extras"><legend>Add any extras</legend><div id="extras"></div></fieldset>
+      <fieldset class="mains"><legend>Choose one main list</legend><!--preview--><p class="who">None of these lists is available yet.</p><!--/preview--><div id="mains"></div></fieldset>
+      <fieldset class="extras"><legend>Add any extras</legend><!--preview--><p class="who">None of these lists is available yet.</p><!--/preview--><div id="extras"></div></fieldset>
     </div>
     <aside class="result" aria-labelledby="yours">
-      <h2 id="yours">Your links</h2>
+      <!--live--><h2 id="yours">Your links</h2><!--/live--><!--preview--><h2 id="yours">Your choice</h2><!--/preview-->
       <p id="total"></p>
       <ul id="links"></ul>
-      <button type="button" id="copy-all">Copy all links</button>
+      <!--live--><button type="button" id="copy-all">Copy all links</button><!--/live--><!--preview--><button type="button" id="copy-all" disabled>Links available at launch</button><!--/preview-->
       <p id="said" class="said" role="status"></p>
     </aside>
   </form>
   <section>
+    <h2>What you get</h2>
+    <dl class="guide">
+      <div><dt>One main list</dt><dd>Three strengths, so you decide how much to block</dd></div>
+      <div><dt>Separate extras</dt><dd>Security, family, device and VPN blocking are your choice, never hidden in the main list</dd></div>
+      <div><dt>Checked against UK services</dt><dd>Addresses used by UK banks, shops, broadcasters and public services must stay allowed</dd></div>
+      <div><dt>No new software</dt><dd>The lists work with the AdGuard Home you already have</dd></div>
+      <div><dt>Open and private</dt><dd>The rules and code are public. This website has no trackers or cookies</dd></div>
+    </dl>
+  </section>
+  <section>
     <h2>Add them to AdGuard Home</h2>
+    <!--preview--><p><strong>These steps are for launch.</strong> There are no links to copy yet.</p><!--/preview-->
     <ol class="steps">
       <li>Open <strong>Filters</strong>, then <strong>Blocklists</strong> (called <strong>DNS blocklists</strong> before version 1.0).</li>
       <li>Select <strong>Add blocklist</strong>, then <strong>Add manually</strong> (or <strong>Add a custom list</strong>).</li>
@@ -57,19 +69,33 @@
   </section>
   <section>
     <h2>Something stopped working?</h2>
+    <!--preview--><p>After launch, this is how to find and report a site that was blocked by mistake.</p><!--/preview-->
     <ol class="steps">
       <li>In AdGuard Home, open <strong>Query log</strong> and filter for blocked requests.</li>
       <li>Use the app or site again and look for the name that was blocked at that moment.</li>
       <li>Select <strong>Unblock</strong> next to it and try once more.</li>
       <li>If that fixes it, report the name so it can be fixed for everyone.</li>
     </ol>
-    <p><a class="button" id="report">Report a wrongly blocked site</a></p>
-    <p>Reports are public and need a GitHub account. Send only the blocked name, not your whole log.</p>
+    <!--live--><p><a class="button" id="report">Report a wrongly blocked site</a></p>
+    <p>Reports are public and need a GitHub account. Send only the blocked name, not your whole log.</p><!--/live--><!--preview--><p><button type="button" disabled>Reporting opens at launch</button></p><!--/preview-->
+  </section>
+  <section>
+    <h2>How the lists are made</h2>
+    <ol class="steps">
+      <li><strong>Collect.</strong> Rules come only from sources whose licence allows them to be shared.</li>
+      <li><strong>Reject bad downloads.</strong> A source that is broken, cut short or out of date is not used. The last good copy stands in for up to 14 days.</li>
+      <li><strong>Tidy.</strong> Duplicates and rules that do not suit AdGuard Home are removed.</li>
+      <li><strong>Protect.</strong> Everyday services are kept allowed. Exceptions that would let adverts or known threats through are dropped.</li>
+      <li><strong>Test.</strong> Every list is loaded into a real copy of AdGuard Home and checked before release.</li>
+      <li><strong>Hold back.</strong> A list that fails is not published, so you would keep the last good version.</li>
+    </ol>
+    <p>These checks test names, not apps. <!--preview-->Tests with real phones, TVs and banking apps come next, before launch.<!--/preview--><!--live-->If an app misbehaves, please report it.<!--/live--></p>
   </section>
   <section>
     <h2>All lists</h2>
+    <!--preview--><p class="tested" id="tested"></p><!--/preview-->
     <div class="scroll" tabindex="0" role="region" aria-label="All lists"><table id="lists">
-      <thead><tr><th scope="col">List</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col">Rules changed</th><th scope="col">Checks</th><th scope="col"><span class="vh">Link</span></th></tr></thead><tbody></tbody></table></div>
+      <thead><tr><th scope="col">List</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><!--live--><th scope="col">Rules changed</th><th scope="col">Checks</th><th scope="col"><span class="vh">Link</span></th><!--/live--><!--preview--><th scope="col">Built from</th><th scope="col"><span class="vh">Link</span></th><!--/preview--></tr></thead><tbody></tbody></table></div>
   </section>
   <section>
     <h2>Where the rules come from</h2>
@@ -77,19 +103,19 @@
     <p id="stats"></p>
     <details><summary>Show every source</summary>
     <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
-      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><th scope="col">Status</th></tr></thead><tbody></tbody></table></div></details>
+      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><!--live--><th scope="col">Status</th><!--/live--><!--preview--><th scope="col">In the test build</th><!--/preview--></tr></thead><tbody></tbody></table></div></details>
   </section>
   <section>
     <h2>Already using the original list?</h2>
-    <p id="legacy"></p>
-    <p>Standard blocks ads, trackers and telemetry only. The original list also blocked dating sites, VPNs, Tor, web proxies and some adult and gambling sites. If you relied on that, add Dating, Bypass, Adult, Gambling or Family.</p>
+    <!--live--><p id="legacy"></p>
+    <p>Standard blocks ads, trackers and telemetry only. The original list also blocked dating sites, VPNs, Tor, web proxies and some adult and gambling sites. If you relied on that, add Dating, Bypass, Adult, Gambling or Family.</p><!--/live--><!--preview--><p id="legacy">The adguard-filter-list on GitHub is unaffected by this preview. You do not need to change anything.</p><!--/preview-->
   </section>
   <section>
     <h2>Good to know</h2>
     <p>Lists check whether a name should be blocked. They cannot see inside apps, so some ads will still appear. Family is a helpful filter, not a guarantee, so use it alongside your devices' own parental controls.</p>
   </section>
 </main>
-<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page has no trackers or cookies. It is hosted by GitHub, which sees your address when you visit or download a list.</p></footer>
+<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page has no trackers or cookies. It is hosted by GitHub, which sees your address when you visit<!--live--> or download a list<!--/live-->. MillerDNS is independent and not affiliated with AdGuard.</p></footer>
 <script src="app.js"></script>
 </body>
 </html>

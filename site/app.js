@@ -10,6 +10,12 @@
     return h < 1 ? "less than an hour ago" : h < 48 ? `${h} hour${h === 1 ? "" : "s"} ago` : `${Math.floor(h / 24)} days ago`;
   };
   const short = (p) => p.name.replace("MillerDNS ", "");
+  // "Maker: Amazon", "Maker: Apple" reads better as "Maker: Amazon, Apple".
+  const grouped = (all) => {
+    const out = new Map();
+    all.forEach((n) => { const [head, tail] = n.split(": "); out.set(head, [...(out.get(head) || []), ...(tail ? [tail] : [])]); });
+    return [...out].map(([h, t]) => t.length ? `${h}: ${t.join(", ")}` : h).join("; ");
+  };
   const MESH = { standard: "1.7rem", pro: "1.05rem", ultimate: ".6rem" };
 
   async function copy(text, done) {
@@ -25,6 +31,7 @@
   function copyButton(p, label = "Copy") {
     const b = el("button", { type: "button", textContent: label });
     b.setAttribute("aria-label", `Copy ${p.name} link`);
+    if (!p.url) { b.disabled = true; b.setAttribute("aria-label", `${p.name} link, not available yet`); return b; }
     b.onclick = async () => { if (await copy(p.url, `${p.name} link copied.`)) { b.textContent = "Copied"; setTimeout(() => { b.textContent = label; }, 2000); } };
     return b;
   }
@@ -33,7 +40,8 @@
     const by = Object.fromEntries(s.profiles.map((p) => [p.id, p]));
     const parent = {};
     s.profiles.forEach((p) => p.includes.forEach((c) => { parent[c] = p.id; }));
-    $("#preview").hidden = s.live;
+    if (!s.preview) $("#preview").hidden = s.live;
+    const tested = day(s.checked);
 
     for (const p of s.profiles.filter((x) => x.type === "base")) {
       const mesh = el("span", { className: "mesh" }); mesh.style.setProperty("--gap", MESH[p.id]);
@@ -52,19 +60,20 @@
         if (up) { if (up.checked && !i.disabled) i.dataset.was = i.checked ? "1" : ""; if (!up.checked && i.disabled) i.checked = i.dataset.was === "1"; i.disabled = up.checked; if (up.checked) i.checked = true; }
       });
       const chosen = [$("#mains input:checked").value, ...[...document.querySelectorAll("#extras input:checked:not(:disabled)")].map((i) => i.value)].map((i) => by[i]);
-      $("#links").replaceChildren(...chosen.map((p) => el("li", {}, el("div", {}, el("strong", { textContent: p.name }), copyButton(p)), el("code", { textContent: p.url }))));
-      $("#total").textContent = `${chosen.length} list${chosen.length === 1 ? "" : "s"}, ${num(chosen.reduce((a, p) => a + p.rules, 0))} rules`;
-      $("#copy-all").onclick = () => copy(chosen.map((p) => p.url).join("\n"), chosen.length === 1 ? "Link copied." : `${chosen.length} links copied, one per line.`);
+      $("#links").replaceChildren(...chosen.map((p) => el("li", {}, el("div", {}, el("strong", { textContent: p.name }), copyButton(p)), p.url ? el("code", { textContent: p.url }) : el("span", { textContent: "Not available yet" }))));
+      $("#total").textContent = `${chosen.length} list${chosen.length === 1 ? "" : "s"}, ${num(chosen.reduce((a, p) => a + p.rules, 0))} rules${s.preview ? " in the test build" : ""}`;
+      if (!s.preview) $("#copy-all").onclick = () => copy(chosen.map((p) => p.url).join("\n"), chosen.length === 1 ? "Link copied." : `${chosen.length} links copied, one per line.`);
       $("#said").textContent = "";
     };
     $("#choose").addEventListener("change", refresh);
     $("#choose").addEventListener("submit", (e) => e.preventDefault());
     refresh();
 
+    const names = Object.fromEntries(s.sources.map((x) => [x.id, x.name]));
     $("#lists tbody").append(...s.profiles.map((p) => el("tr", {},
-      el("th", { scope: "row" }, p.name, el("small", { textContent: p.description })),
-      el("td", { className: "n", textContent: num(p.rules) }), el("td", { className: "n", textContent: size(p.bytes) }), el("td", { textContent: day(p.updated) }),
-      p.state === "passed" ? el("td", { className: "ok", textContent: "Passed" }) : el("td", {}, el("span", { className: "warn", textContent: "On hold" }), " Showing the last good version."),
+      el("th", { scope: "row" }, p.name, el("small", { textContent: p.description }), s.preview ? el("span", { className: "pill", textContent: "Not available yet" }) : ""),
+      el("td", { className: "n", textContent: num(p.rules) }), el("td", { className: "n", textContent: size(p.bytes) }), ...(s.preview ? [el("td", { textContent: grouped(p.sources.map((i) => names[i])) })]
+        : [el("td", { textContent: day(p.updated) }), p.state === "passed" ? el("td", { className: "ok", textContent: "Passed" }) : el("td", {}, el("span", { className: "warn", textContent: "On hold" }), " Showing the last good version.")]),
       el("td", {}, copyButton(p, "Copy link")))));
 
     const bad = s.sources.filter((x) => x.status !== "fresh");
@@ -73,8 +82,15 @@
     $("#sources tbody").append(...s.sources.map((x) => el("tr", {},
       el("th", { scope: "row" }, el("a", { href: x.homepage, textContent: x.name }), x.role === "reference" ? el("small", { textContent: "Used only to check coverage, not included in any list" }) : ""),
       el("td", { textContent: x.licence }), el("td", { className: "n", textContent: num(x.rules) }), el("td", { textContent: day(x.updated) }),
-      x.status === "fresh" ? el("td", { className: "ok", textContent: "Updated" }) : el("td", {}, el("span", { className: "warn", textContent: "Using last good copy" }), ` ${x.problem || ""}`))));
+      x.status === "fresh" ? el("td", { className: "ok", textContent: s.preview ? "Used" : "Updated" }) : el("td", {}, el("span", { className: "warn", textContent: "Using last good copy" }), ` ${x.problem || ""}`))));
 
+    if (s.preview) {
+      $("#repo").href = `https://github.com/${s.repository}/tree/v2-development`;
+      $("#tested").textContent = `Validation results from a test build on ${tested}, not live figures. Rule counts and sizes will change before launch.`;
+      $("#health").textContent = bad.length ? `In the test build on ${tested}, ${s.sources.length - bad.length} of ${s.sources.length} sources downloaded normally.` : `In the test build on ${tested}, all ${s.sources.length} sources downloaded normally.`;
+      $("#stats").textContent = `Validation results, not live figures: ${s.profiles.length} lists built from ${num(s.totals.source_rules)} source rules. All ${s.profiles.length} passed their checks, and none of the ${num(s.totals.hosts_tested)} everyday addresses tested against Standard was blocked.`;
+      return;
+    }
     $("#legacy").replaceChildren(s.migrated ? "The original address still works and now gives you MillerDNS Standard: " : "The original address still serves the old, out-of-date list. It will change to MillerDNS Standard later, with notice. You can switch now by using the links above. Original address: ", el("code", { textContent: s.legacy_url }));
     $("#repo").href = `https://github.com/${s.repository}`;
     $("#report").href = `https://github.com/${s.repository}/issues/new?template=wrongly-blocked.yml`;

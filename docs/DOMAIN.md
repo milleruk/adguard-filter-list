@@ -1,6 +1,6 @@
 # dns.miller.host
 
-**Live with a coming-soon page since 27 December 2026. The dashboard and lists stay gated.**
+**Live. The website is a public preview; no list is available and every copy button is off.**
 
 | Address | Content |
 | --- | --- |
@@ -38,10 +38,15 @@ Leave the `*.miller.host` wildcard alone. The specific `dns` record takes priori
 **Why the proxy must be off:** GitHub gets its certificate by checking that the name leads to GitHub. The proxy hides that, so
 the first certificate and later renewals can fail. The proxy also adds a second cache, which could serve old lists.
 
-## Now: the coming-soon page (steps done)
+## Now: the public preview (steps done)
 
-The `landing` branch holds one page, its error page and fonts. It shares no history with `main` or V2, and has no lists, dashboard
-or workflows. Every `/filters/` address returns 404, which AdGuard Home ignores safely.
+The `landing` branch holds the built website: the dashboard, its error page, fonts and `status.json`. It shares no history with
+`main` or V2, and has no lists, list addresses, checksums or workflows. Figures are marked as validation results.
+
+To update it: `python -m pipeline site --preview --out site_preview`, then `python tests/preview_check.py site_preview`, then copy
+the files into `landing`, keeping its `CNAME`. Run the check again on the branch before pushing.
+
+ Every `/filters/` address returns 404, which AdGuard Home ignores safely.
 
 1. **Settings, Pages, Source:** choose **Deploy from a branch**. Do not choose GitHub Actions yet.
 2. **Branch:** `landing`, folder `/ (root)`, then **Save**. Wait for the first deployment to finish.
@@ -62,7 +67,7 @@ Only after V2 is on `main`, seven builds are clean and the owner approves.
 3. **Settings, Secrets and variables, Actions, Variables:** add `MILLERDNS_PAGES_ENABLED` with the value `true`. Then run
    **V2 build and publish**, with **first_migration** left unticked.
 
-The first deployment replaces the coming-soon page. To go back to it, set the variable to `false`, allow `landing` in the environment
+The first deployment replaces the preview. To go back to it, set the variable to `false`, allow `landing` in the environment
 and choose **Deploy from a branch** again.
 
 This does not touch the original list. That needs a separate switch, `V2_PUBLISH_ENABLED`, at stage 6.

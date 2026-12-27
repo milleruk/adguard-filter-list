@@ -38,3 +38,4 @@
 | 34 | 27 Dec 2026 | No operating system upgrade in this programme | Owner | The container is handled in the Proxmox hardware replacement |
 | 35 | 27 Dec 2026 | V2 merge and list publication remain unauthorised after the server job was retired | Owner | External backup, 24-hour check and private trial come first |
 | 36 | 27 Dec 2026 | Publish a coming-soon page at `dns.miller.host` from the isolated `landing` branch | Owner | Activates the domain and HTTPS early; dashboard and lists stay gated |
+| 37 | 27 Dec 2026 | The website may be public before the lists. Website launch and filter publication are separate approvals | Owner | The preview build cannot contain list files or addresses, and a test enforces it |

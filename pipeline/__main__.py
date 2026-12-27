@@ -46,6 +46,7 @@ def main(argv=None):
             q.add_argument("--run-url", default="")
             q.add_argument("--commit", default="")
             q.add_argument("--live", action="store_true", help="remove the preview banner")
+            q.add_argument("--preview", action="store_true", help="public preview: no list files, addresses or working buttons")
         if name == "promote":
             q.add_argument("--site", help="also keep this assembled site's lists as the last published copies")
         if name == "publish":
@@ -77,12 +78,12 @@ def main(argv=None):
         print("candidate set recorded as last known good")
     elif a.cmd == "site":
         try:
-            status = site.assemble(sources, profiles, a.root, a.state, a.dist, a.out, a.run_url, a.commit, live=a.live)
+            status = site.assemble(sources, profiles, a.root, a.state, a.dist, a.out, a.run_url, a.commit, live=a.live, preview=a.preview)
         except site.SiteError as e:
             print(f"SITE NOT BUILT: {e}", file=sys.stderr)
             return 1
         for p in status["profiles"]:
-            print(f"{p['id']:18} {p['state']:7} {p['rules']:>9,} {p['url']}")
+            print(f"{p['id']:18} {p['state']:7} {p['rules']:>9,} {p.get('url', 'no address')}")
     elif a.cmd == "publish":
         try:
             changed = publish.publish(a.dist, a.profile, a.target, a.first_migration)

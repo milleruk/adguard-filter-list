@@ -221,6 +221,16 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((status["dating"]["state"], status["standard"]["state"]), ("held", "passed"))
         self.assertEqual(before, (self.dir / "out/filters/dating.txt").read_bytes())
 
+    def test_preview_contains_no_lists_or_addresses(self):
+        (self.root / "site/index.html").write_text("<!--live--><a>links</a><!--/live--><!--preview--><b>soon</b><!--/preview-->")
+        self.run_build()
+        status = site.assemble(self.sources, self.profiles, self.root, self.state, self.dist, self.dir / "out", preview=True)
+        self.assertFalse((self.dir / "out/filters").exists())
+        self.assertFalse(any("url" in p or "sha256" in p for p in status["profiles"]))
+        self.assertEqual((self.dir / "out/index.html").read_text(), "<b>soon</b>")
+        with self.assertRaises(site.SiteError):
+            site.assemble(self.sources, self.profiles, self.root, self.state, self.dist, self.dir / "out", live=True, preview=True)
+
     def test_site_says_when_the_original_address_has_moved(self):
         self.good_run()
         (self.root / "blocklist").write_text("! Title: V1\n||v1.example^\n")
