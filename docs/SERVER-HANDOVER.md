@@ -34,9 +34,10 @@ less server-check.txt
 
 ## Part 3: handover
 
-The investigation is complete. The job is one line in root's crontab, hourly, with its output discarded. The local script differs
+The investigation is complete and the job was retired on 27 December 2026. It was one hourly line in root's crontab, with its output
+discarded. The local script differs
 from the repository, ignores compile failures and has no lock. There is also an untracked `data/` folder.
 
 Most runs find nothing to commit, which is why commits usually appear only twice a day.
 
-Follow [LEGACY-RETIREMENT.md](LEGACY-RETIREMENT.md) first, then [LAUNCH.md](LAUNCH.md). The old job must be off before V2 is merged.
+See [LEGACY-RETIREMENT.md](LEGACY-RETIREMENT.md), then [LAUNCH.md](LAUNCH.md). The old job must stay off once V2 is merged.

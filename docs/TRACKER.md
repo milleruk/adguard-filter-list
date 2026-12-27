@@ -21,6 +21,16 @@ Updated 27 December 2026.
 | Domain, HTTPS and DNS | Domain verified; DNS correct and proxy off; Pages not enabled | `docs/DOMAIN.md` |
 | Real apps, TVs, consoles | Outstanding | Trial checklist |
 
+## Phase 4: server
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Legacy job retired | Done 27 December 2026 | Owner ran `legacy-retire.sh`; all 11 checks passed |
+| Public list and `main` after retirement | Unchanged at 22:44 UTC | Checked from GitHub: `main` at `554db91`, 1,041,358 rules |
+| Server disk | Expanded from 20 to 25 GiB; 5.8 GB free, 76% used | Reported by the owner; all 11 checks passed again |
+| Retirement backup | Intact on the server; external copy outstanding | Reported by the owner |
+| V2 merge and list publication | Not authorised | |
+
 ## Phase 2
 
 | Item | Status | Evidence |
@@ -38,10 +48,13 @@ Updated 27 December 2026.
 
 | No. | Issue | Owner | Phase |
 | --- | --- | --- | --- |
-| 12 | Retire the server job before V2 is merged | Project owner | 4 |
+| 13 | Copy the retirement backup off the server | Project owner | 4 |
+| 14 | Repeat `legacy-retire.sh verify` 24 hours after retirement | Project owner | 4 |
+| 15 | Find what is using the server's disk space | Project owner | 4 |
+| 16 | Revoke the server's GitHub credential after seven clean V2 builds | Project owner | 4 |
 | 7 | App and device behaviour is untested beyond DNS | V2 and project owner | 3 |
 | 8 | Bank exceptions need testing with real bank sign-ins | Project owner | 3 |
 | 9 | `v2-build.yml` cannot run until it is on `main` | V2 | 4 |
 | 10 | Pages, the `production` environment and the two switches need setting up | Project owner | 4 |
 
-Closed: 1 (push access), 2 (server investigation), 3 (Ultimate and Facebook), 4 (upstream exceptions), 5 (list addresses), 6 (dating bundled with adult), 11 (Cloudflare proxy).
+Closed: 1 (push access), 2 (server investigation), 3 (Ultimate and Facebook), 4 (upstream exceptions), 5 (list addresses), 6 (dating bundled with adult), 11 (Cloudflare proxy), 12 (server job retired).

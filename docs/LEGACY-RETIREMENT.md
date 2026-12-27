@@ -1,6 +1,9 @@
 # Retiring the legacy job
 
-**For approval. Nothing here has been run on the server.** Use [`tools/legacy-retire.sh`](../tools/legacy-retire.sh), one step
+**Completed on 27 December 2026.** The owner ran it and all 11 checks passed, then passed again after a disk expansion. Still to do:
+copy the backup off the server, and repeat `verify` after 24 hours.
+
+The procedure used [`tools/legacy-retire.sh`](../tools/legacy-retire.sh), one step
 at a time, as root on the server. No operating system upgrade is needed.
 
 ## Why it must stop before V2 is merged

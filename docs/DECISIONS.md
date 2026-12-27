@@ -34,5 +34,6 @@
 | 30 | 27 Dec 2026 | Trial on the owner's AdGuard Home, filtering only chosen devices | Owner | Filtering stays off globally |
 | 31 | 27 Dec 2026 | Main test version is AdGuard Home v1.0.3; also v1.1.0-b.3, v0.107.80 and v0.107.65 | Adopted | Phases 1 and 2 used v0.107.80, which was no longer the current release |
 | 32 | 27 Dec 2026 | Cloudflare proxy stays off for `dns.miller.host` | Done by owner | Protects certificate renewal |
-| 33 | 27 Dec 2026 | Stop the server job before V2 is merged, not at stage 5 | Proposed | In rehearsal it stripped all 212 exceptions from V2 and published the result |
+| 33 | 27 Dec 2026 | Stop the server job before V2 is merged, not at stage 5 | Done by owner | In rehearsal it stripped all 212 exceptions from V2 and published the result |
 | 34 | 27 Dec 2026 | No operating system upgrade in this programme | Owner | The container is handled in the Proxmox hardware replacement |
+| 35 | 27 Dec 2026 | V2 merge and list publication remain unauthorised after the server job was retired | Owner | External backup, 24-hour check and private trial come first |
