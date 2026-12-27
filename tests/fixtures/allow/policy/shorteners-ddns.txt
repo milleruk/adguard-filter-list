@@ -1,0 +1,13 @@
+# Link shorteners and dynamic DNS
+bit.ly
+t.co
+tinyurl.com
+amzn.to
+amzn.eu
+geni.us
+goo.gl
+youtu.be
+myhome.duckdns.org
+www.duckdns.org
+myhome.ddns.net
+www.noip.com

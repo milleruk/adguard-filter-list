@@ -1,0 +1,20 @@
+# TV platforms: updates, app stores and guide data
+api.roku.com
+channelstore.roku.com
+image.roku.com
+firmware.roku.com
+time.samsungcloudsolution.com
+otn.samsungcloudcdn.com
+osb-apps.samsungqbe.com
+lgtvonline.lge.com
+snu.lge.com
+gb.lgappstv.com
+api.lgtvsdp.com
+www.sony.co.uk
+api.amazon.com
+firetvcaptiveportal.com
+spectrum.s3.amazonaws.com
+softwareupdates.amazon.com
+www.freeview.co.uk
+www.hbbtv.org
+hbbtv.zdf.de

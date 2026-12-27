@@ -1,0 +1,1 @@
+# Project exceptions. Format: rule # reason. Keep each one as narrow as possible.

@@ -1,0 +1,8 @@
+# Bypass services
+nordvpn.com
+mullvad.net
+protonvpn.com
+www.torproject.org
+dns.google
+cloudflare-dns.com
+dns.quad9.net

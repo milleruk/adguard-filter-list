@@ -1,0 +1,48 @@
+name: V2 checks
+
+# Tests only. This workflow has read-only access and cannot publish.
+on:
+  push:
+    branches: [v2-development]
+  pull_request:
+    paths: ['pipeline/**', 'config/**', 'rules/**', 'tests/**', '.github/workflows/v2-*.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Unit and failure-injection tests
+        run: python -m unittest -v
+      - name: Check configuration
+        run: python -m pipeline check-config
+      - name: Build from live sources
+        run: |
+          python -m pipeline run
+          cat dist/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Rebuild and confirm identical output
+        run: |
+          python -m pipeline build --dist dist2 > /dev/null
+          diff -r dist dist2
+      - name: Resolve fixtures through AdGuard Home
+        run: python tests/agh_compat.py --json dist/agh-compat.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: v2-candidate
+          path: dist/
+          retention-days: 14

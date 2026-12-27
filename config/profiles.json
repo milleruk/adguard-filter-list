@@ -1,0 +1,225 @@
+{
+ "comment": "status active: gate failures stop the build. status candidate: built and reported, never published.",
+ "profiles": [
+  {
+   "id": "standard",
+   "name": "Standard",
+   "description": "Blocks advertising, tracking and telemetry with a low risk of breakage.",
+   "status": "active",
+   "sources": [
+    "adguard-dns",
+    "hagezi-multi"
+   ],
+   "min_rules": 250000,
+   "max_rules": 700000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt",
+    "tests/fixtures/allow/comfort/*.txt"
+   ],
+   "type": "base",
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "min_exceptions": 100,
+   "must_block": [
+    "tests/fixtures/block/ads.txt"
+   ]
+  },
+  {
+   "id": "pro",
+   "name": "Pro",
+   "description": "Stronger tracking protection. Occasional exceptions may be needed.",
+   "status": "candidate",
+   "sources": [
+    "adguard-dns",
+    "hagezi-pro"
+   ],
+   "min_rules": 280000,
+   "max_rules": 800000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt"
+   ],
+   "type": "base",
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "min_exceptions": 100,
+   "must_block": [
+    "tests/fixtures/block/ads.txt"
+   ]
+  },
+  {
+   "id": "ultimate",
+   "name": "Ultimate",
+   "description": "Aggressive blocking for experienced users. Expect some breakage.",
+   "status": "candidate",
+   "sources": [
+    "adguard-dns",
+    "hagezi-ultimate"
+   ],
+   "min_rules": 300000,
+   "max_rules": 900000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt",
+    "tests/fixtures/allow/policy/*.txt"
+   ],
+   "type": "base",
+   "upstream_exceptions": true,
+   "allow_files": [
+    "rules/allow.txt"
+   ],
+   "block_files": [
+    "rules/block.txt"
+   ],
+   "denied_exception_files": [
+    "rules/exceptions-denied.txt"
+   ],
+   "min_exceptions": 100,
+   "must_block": [
+    "tests/fixtures/block/ads.txt"
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security",
+   "description": "Add-on: malware, phishing and scam domains.",
+   "status": "candidate",
+   "sources": [
+    "hagezi-tif-medium"
+   ],
+   "min_rules": 100000,
+   "max_rules": 600000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "type": "addon"
+  },
+  {
+   "id": "smart-devices",
+   "name": "Smart Devices",
+   "description": "Add-on: trackers built into TVs, phones and other devices.",
+   "status": "candidate",
+   "sources": [
+    "native-amazon",
+    "native-apple",
+    "native-huawei",
+    "native-winoffice",
+    "native-samsung",
+    "native-tiktok",
+    "native-lgwebos",
+    "native-roku",
+    "native-vivo",
+    "native-oppo-realme",
+    "native-xiaomi",
+    "smarttv"
+   ],
+   "min_rules": 1000,
+   "max_rules": 20000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/devices.txt"
+   ],
+   "type": "addon"
+  },
+  {
+   "id": "family",
+   "name": "Family",
+   "description": "Add-on: adult content and gambling.",
+   "status": "candidate",
+   "sources": [
+    "hagezi-nsfw",
+    "hagezi-gambling-medium"
+   ],
+   "min_rules": 150000,
+   "max_rules": 900000,
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ],
+   "must_block": [
+    "tests/fixtures/block/family.txt"
+   ],
+   "type": "addon"
+  },
+  {
+   "id": "bypass-protection",
+   "name": "Bypass Protection",
+   "description": "Add-on: VPNs, proxies, Tor and encrypted DNS services.",
+   "status": "candidate",
+   "sources": [
+    "hagezi-bypass"
+   ],
+   "min_rules": 8000,
+   "max_rules": 40000,
+   "must_block": [
+    "tests/fixtures/block/bypass.txt"
+   ],
+   "type": "addon",
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ]
+  },
+  {
+   "id": "regional-china",
+   "name": "Regional: China",
+   "description": "Add-on: Chinese advertising and tracking.",
+   "status": "candidate",
+   "sources": [
+    "china-anti-ad"
+   ],
+   "min_rules": 50000,
+   "max_rules": 200000,
+   "type": "addon",
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ]
+  },
+  {
+   "id": "regional-vietnam",
+   "name": "Regional: Vietnam",
+   "description": "Add-on: Vietnamese advertising and tracking.",
+   "status": "candidate",
+   "sources": [
+    "vietnam-hostsvn"
+   ],
+   "min_rules": 8000,
+   "max_rules": 60000,
+   "type": "addon",
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ]
+  },
+  {
+   "id": "regional-poland",
+   "name": "Regional: Poland",
+   "description": "Add-on: Polish scams and fraud.",
+   "status": "candidate",
+   "sources": [
+    "poland-kadhosts"
+   ],
+   "min_rules": 15000,
+   "max_rules": 100000,
+   "type": "addon",
+   "must_allow": [
+    "tests/fixtures/allow/essential/*.txt"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+# Upstream exceptions this project does not carry, with the reason.
+@@|adsterra.com^| # Pop-under ad network; HaGeZi Multi blocks it deliberately
+@@|ads.adsterra.com^| # As above
+@@|publishers.adsterra.com^| # As above
+@@|beta.publishers.adsterra.com^| # As above
+@@|partners.adsterra.com^| # As above
+@@|beta.partners.adsterra.com^| # As above
+@@|affiliates.adsterra.com^| # As above
+@@|beta.affiliates.adsterra.com^| # As above
+@@|help-advertisers.adsterra.com^| # As above
+@@||tags.crwdcntrl.net^| # Lotame cross-site tracking tag
+@@||nineto5mac-d.openx.net^| # OpenX ad-serving endpoint
+@@||5471782.fls.doubleclick.net^| # Google Floodlight conversion tracking
+@@|cdn.taboola.com^| # Taboola ad network; HaGeZi Multi blocks the whole domain
+@@|api.taboola.com^| # As above
+@@||content.viralize.tv^| # Viralize video advertising
