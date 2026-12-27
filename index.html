@@ -3,117 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-<title>MillerDNS: filter lists for AdGuard Home</title>
-<meta name="description" content="Free, tested block lists for AdGuard Home. Public preview: the lists are not available yet.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23134b63'/%3E%3Cg fill='%23f2b632'%3E%3Ccircle cx='11' cy='11' r='3'/%3E%3Ccircle cx='21' cy='11' r='3'/%3E%3Ccircle cx='11' cy='21' r='3'/%3E%3Ccircle cx='21' cy='21' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>MillerDNS — DNS filtering, your way</title>
+<meta name="description" content="Free, configurable DNS filter lists for AdGuard Home. Build a protection profile for your home network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230D8075'/%3E%3Cpath d='M16 6l9 4v7c0 5-4 8-9 10-5-2-9-5-9-10v-7z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m11 16 3 3 7-7' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#choose">Skip to the lists</a>
-<p id="preview" class="notice">Public preview. The filter lists are not available yet, so nothing here can be installed.</p>
-<header>
-  <a class="brand" href="#top">MillerDNS</a>
-  <p id="build" class="build">Coming soon</p>
+<a class="skip" href="#choose">Skip to your filter setup</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span><span>Miller<span>DNS</span></span></a>
+    <nav aria-label="Main navigation"><a href="#choose">Configure</a><a href="#catalogue">Filter lists</a><a href="#methodology">Transparency</a><a href="#setup">Setup guide</a></nav>
+    <div class="header-actions"><a class="github" href="https://github.com/milleruk/adguard-filter-list">GitHub <span aria-hidden="true">↗</span></a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch colour theme"><span aria-hidden="true">☾</span></button></div>
+  </div>
 </header>
 <main id="top">
-  <section class="intro">
-    <h1>Block ads and trackers on every device at home</h1>
-    <p>MillerDNS is a set of free filter lists for AdGuard Home. Choose one main list and add the extras you want. Look around now; you can install them when they launch.</p>
-  </section>
-  <noscript><p class="notice">This page needs JavaScript to show the lists.</p></noscript>
-  <form id="choose" class="picker" aria-label="Choose your lists">
-    <div class="choices">
-      <fieldset class="mains"><legend>Choose one main list</legend><p class="who">None of these lists is available yet.</p><div id="mains"></div></fieldset>
-      <fieldset class="extras"><legend>Add any extras</legend><p class="who">None of these lists is available yet.</p><div id="extras"></div></fieldset>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <p id="preview" class="notice"><span class="status-dot" aria-hidden="true"></span><strong>Public preview</strong><span class="notice-detail">Planned URLs are visible; subscriptions open at launch.</span></p>
+      <h1 id="hero-title">DNS filtering.<br><span>Your network, your rules.</span></h1>
+      <p class="lead">Free, configurable blocklists for AdGuard Home. Reduce ads, trackers and malicious domains across devices that use your home DNS.</p>
+      <div class="hero-actions"><a class="button primary" href="#choose">Configure your protection <span aria-hidden="true">→</span></a><a class="button secondary" href="#catalogue">Explore filter lists</a></div>
+      <p class="hero-note">Open source · No account required · Independently maintained</p>
     </div>
-    <aside class="result" aria-labelledby="yours">
-      <h2 id="yours">Your choice</h2>
-      <p id="total"></p>
-      <ul id="links"></ul>
-      <button type="button" id="copy-all" disabled>Links available at launch</button>
-      <p id="said" class="said" role="status"></p>
+    <aside class="validation" aria-labelledby="validation-title">
+      <div class="validation-heading"><span class="validation-icon" aria-hidden="true">✓</span><div><h2 id="validation-title">Build assurance</h2><p id="build">Loading validation snapshot…</p></div></div>
+      <div class="metrics"><div><span class="metric-value" id="metric-profiles">—</span><span class="metric-label">Filter profiles</span></div><div><span class="metric-value" id="metric-hosts">—</span><span class="metric-label">Tested hostnames</span></div></div>
+      <div class="validation-footer"><span class="status-dot" aria-hidden="true"></span><span id="metric-note">Validation data, not a live release.</span></div>
     </aside>
-  </form>
-  <section>
-    <h2>What you get</h2>
-    <dl class="guide">
-      <div><dt>One main list</dt><dd>Three strengths, so you decide how much to block</dd></div>
-      <div><dt>Separate extras</dt><dd>Security, family, device and VPN blocking are your choice, never hidden in the main list</dd></div>
-      <div><dt>Checked against UK services</dt><dd>Addresses used by UK banks, shops, broadcasters and public services must stay allowed</dd></div>
-      <div><dt>No new software</dt><dd>The lists work with the AdGuard Home you already have</dd></div>
-      <div><dt>Open and private</dt><dd>The rules and code are public. This website has no trackers or cookies</dd></div>
-    </dl>
   </section>
-  <section>
-    <h2>Add them to AdGuard Home</h2>
-    <p><strong>These steps are for launch.</strong> There are no links to copy yet.</p>
-    <ol class="steps">
-      <li>Open <strong>Filters</strong>, then <strong>Blocklists</strong> (called <strong>DNS blocklists</strong> before version 1.0).</li>
-      <li>Select <strong>Add blocklist</strong>, then <strong>Add manually</strong> (or <strong>Add a custom list</strong>).</li>
-      <li>Paste a link and save. Repeat for each link.</li>
-      <li>Check that filtering is on: <strong>Settings</strong>, <strong>General</strong>, <strong>Filter requests</strong>.</li>
+  <noscript><p class="static-notice">JavaScript is needed to configure your lists. The documentation below remains available.</p></noscript>
+  <section class="builder-section" aria-labelledby="builder-title">
+    <div class="section-heading"><div><h2 id="builder-title">Build your filter setup</h2><p>Choose one main list, then add optional protection for your needs.</p></div></div>
+    <form id="choose" class="picker" aria-label="Choose your lists">
+      <div class="choices">
+        <fieldset class="mains"><legend>Protection level</legend><p class="field-help">Start with Standard if you want the least disruption.</p><div id="mains"></div></fieldset>
+        <fieldset class="extras"><legend>Optional protection</legend><p class="field-help">Combine add-ons with any main profile. Bundles automatically include their component lists.</p><div id="extras"></div></fieldset>
+      </div>
+      <aside class="result" aria-labelledby="yours">
+        <div class="result-head"><h2 id="yours">Your setup</h2><span class="selection-tag">Selection</span></div>
+        <div id="total" class="total" aria-live="polite"></div>
+        <p class="result-caption" id="total-note">Summed rules; overlapping rules are possible.</p>
+        <ul id="links"></ul>
+        <button class="button primary" type="button" id="copy-all" disabled>Available at launch</button>
+        <p id="said" class="said" role="status"></p>
+        <p class="summary-foot">Your selection is local to this page and is not saved or sent anywhere.</p>
+      </aside>
+    </form>
+  </section>
+  <section id="catalogue" class="section-block">
+    <div class="section-heading"><div><h2>Explore all filters</h2><p id="tested" class="tested">Loading validation snapshot…</p></div></div>
+    <div class="table-card scroll" tabindex="0" role="region" aria-label="Filter catalogue"><table id="lists">
+      <thead><tr><th scope="col">Filter</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col" id="source-heading">Source lists</th><th scope="col"><span class="vh">Subscription</span></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="setup" class="section-block">
+    <div class="section-heading"><div><h2>Get started with AdGuard Home</h2><p>Once subscriptions launch, add your selected links to your existing installation.</p></div></div>
+    <ol class="setup-grid">
+      <li><span class="step-num">1</span><div><strong>Open your filters</strong><p>In AdGuard Home, open Filters → Blocklists (DNS blocklists before v1.0).</p></div></li>
+      <li><span class="step-num">2</span><div><strong>Add a blocklist</strong><p>Choose Add blocklist → Add manually (or Add a custom list).</p></div></li>
+      <li><span class="step-num">3</span><div><strong>Paste each subscription</strong><p>Copy a chosen link, paste it and save. Repeat for each list.</p></div></li>
+      <li><span class="step-num">4</span><div><strong>Switch on filtering</strong><p>Under Settings → General, confirm Filter requests is enabled.</p></div></li>
     </ol>
-    <p>AdGuard Home then updates the lists by itself.</p>
+    <div class="info-box"><strong>AdGuard Home manages updates automatically.</strong> Start with one primary level; use add-ons only where needed.</div>
+    <div class="subsection"><h3>Recommended configurations</h3><div class="preset-grid">
+      <div><h4>Most homes</h4><p>Standard + Shield</p></div><div><h4>Family filtering</h4><p>Standard + Shield + Family; consider Bypass if appropriate.</p></div><div><h4>Smart devices</h4><p>Standard + Shield + IoT</p></div><div><h4>Advanced privacy</h4><p>Pro or Ultimate + Shield</p></div>
+    </div></div>
   </section>
-  <section>
-    <h2>Which lists do I need?</h2>
-    <dl class="guide">
-      <div><dt>Most homes</dt><dd>Standard and Shield</dd></div>
-      <div><dt>Homes with children</dt><dd>Standard, Shield, Family and Bypass</dd></div>
-      <div><dt>Lots of smart TVs and speakers</dt><dd>Standard, Shield and IoT</dd></div>
-      <div><dt>You like fixing things</dt><dd>Pro or Ultimate, and Shield</dd></div>
-    </dl>
-    <p>Use only one of Standard, Pro and Ultimate. Each already includes nearly everything in the one before it.</p>
-    <p>Bypass stops VPNs and iCloud Private Relay, so leave it out if anyone at home uses them, including for work.</p>
+  <section id="methodology" class="section-block">
+    <div class="section-heading"><div><h2>Trust starts with transparency</h2><p>Understand how MillerDNS builds, validates and maintains its filters.</p></div></div>
+    <div class="method-grid">
+      <article><strong>01 / Collect</strong><h3>Licensed sources</h3><p>Only sources with permission to redistribute are included.</p></article>
+      <article><strong>02 / Validate</strong><h3>Source health</h3><p>Broken, truncated or stale downloads are rejected; a last-good copy may stand in for up to 14 days.</p></article>
+      <article><strong>03 / Refine</strong><h3>Clean rules</h3><p>Duplicates and DNS-incompatible rules are removed, with carefully scoped exceptions.</p></article>
+      <article><strong>04 / Test</strong><h3>Compatibility</h3><p>Each list is loaded and checked in AdGuard Home before release.</p></article>
+      <article><strong>05 / Release</strong><h3>Last good build</h3><p>A failed list is not published; users retain the last validated version.</p></article>
+      <article><strong>06 / Improve</strong><h3>Feedback</h3><p>Real-device testing and false-positive reports guide improvements to the filters.</p></article>
+    </div>
+    <div class="source-status"><div><h3>Source and validation status</h3><p id="health"></p><p id="stats"></p></div><span class="source-badge">Validation snapshot</span></div>
+    <details class="disclosure"><summary>View upstream sources and licences</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
+        <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Author update</th><th scope="col">Build status</th></tr></thead><tbody></tbody></table></div>
+    </details>
   </section>
-  <section>
-    <h2>Something stopped working?</h2>
-    <p>After launch, this is how to find and report a site that was blocked by mistake.</p>
-    <ol class="steps">
-      <li>In AdGuard Home, open <strong>Query log</strong> and filter for blocked requests.</li>
-      <li>Use the app or site again and look for the name that was blocked at that moment.</li>
-      <li>Select <strong>Unblock</strong> next to it and try once more.</li>
-      <li>If that fixes it, report the name so it can be fixed for everyone.</li>
-    </ol>
-    <p><button type="button" disabled>Reporting opens at launch</button></p>
-  </section>
-  <section>
-    <h2>How the lists are made</h2>
-    <ol class="steps">
-      <li><strong>Collect.</strong> Rules come only from sources whose licence allows them to be shared.</li>
-      <li><strong>Reject bad downloads.</strong> A source that is broken, cut short or out of date is not used. The last good copy stands in for up to 14 days.</li>
-      <li><strong>Tidy.</strong> Duplicates and rules that do not suit AdGuard Home are removed.</li>
-      <li><strong>Protect.</strong> Everyday services are kept allowed. Exceptions that would let adverts or known threats through are dropped.</li>
-      <li><strong>Test.</strong> Every list is loaded into a real copy of AdGuard Home and checked before release.</li>
-      <li><strong>Hold back.</strong> A list that fails is not published, so you would keep the last good version.</li>
-    </ol>
-    <p>These checks test names, not apps. Tests with real phones, TVs and banking apps come next, before launch.</p>
-  </section>
-  <section>
-    <h2>All lists</h2>
-    <p class="tested" id="tested"></p>
-    <div class="scroll" tabindex="0" role="region" aria-label="All lists"><table id="lists">
-      <thead><tr><th scope="col">List</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col">Built from</th><th scope="col"><span class="vh">Link</span></th></tr></thead><tbody></tbody></table></div>
-  </section>
-  <section>
-    <h2>Where the rules come from</h2>
-    <p id="health"></p>
-    <p id="stats"></p>
-    <details><summary>Show every source</summary>
-    <div class="scroll" tabindex="0" role="region" aria-label="Sources"><table id="sources">
-      <thead><tr><th scope="col">Source</th><th scope="col">Licence</th><th scope="col" class="n">Rules</th><th scope="col">Updated by its author</th><th scope="col">In the test build</th></tr></thead><tbody></tbody></table></div></details>
-  </section>
-  <section>
-    <h2>Already using the original list?</h2>
-    <p id="legacy">The adguard-filter-list on GitHub is unaffected by this preview. You do not need to change anything.</p>
-  </section>
-  <section>
-    <h2>Good to know</h2>
-    <p>Lists check whether a name should be blocked. They cannot see inside apps, so some ads will still appear. Family is a helpful filter, not a guarantee, so use it alongside your devices' own parental controls.</p>
+  <section class="section-block faq" aria-labelledby="faq-title">
+    <div class="section-heading"><div><h2 id="faq-title">Good to know</h2><p>Common questions before configuring your network.</p></div></div>
+    <details class="disclosure" open><summary>Already using the original GitHub list?</summary><p id="legacy">The original adguard-filter-list is unaffected by this preview. You do not need to change anything.</p></details>
+    <details class="disclosure"><summary>Will DNS filtering block every ad?</summary><p>No. DNS filtering works on requests to blocked domain names; it cannot see inside apps or distinguish every ad served from a first-party domain. Devices must use your configured DNS server.</p></details>
+    <details class="disclosure"><summary>What if a site stops working?</summary><ol><li>Open Query log in AdGuard Home and filter for blocked requests.</li><li>Try the affected service again and identify the domain blocked at that moment.</li><li>Test a narrow unblock to confirm the cause.</li><li>Share the domain and service in a false-positive report.</li></ol><p><a id="report" class="button secondary" aria-disabled="true">Reporting opens at launch</a></p></details>
+    <details class="disclosure"><summary>Can the Family and Bypass lists stop everything?</summary><p>Family is a helpful layer alongside device-level parental controls, not a guarantee. Bypass blocks known VPN, proxy and encrypted DNS endpoints; it cannot prevent all circumvention. Leave it off if anyone needs such services, including for work.</p></details>
+    <details class="disclosure"><summary>Is my configuration private?</summary><p>The rules and code are public. This website has no analytics or tracking cookies. GitHub hosts it and can see your IP address when you visit. Selection stays on this page.</p></details>
   </section>
 </main>
-<footer><p>Published under GPL-3.0. <a id="repo">Source code and issues</a>. This page has no trackers or cookies. It is hosted by GitHub, which sees your address when you visit. MillerDNS is independent and not affiliated with AdGuard.</p></footer>
+<footer class="site-footer"><div class="footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span><span>Miller<span>DNS</span></span></a><div><p>Free, open-source DNS filtering. GPL-3.0. Independent and not affiliated with AdGuard.</p><a id="repo" href="https://github.com/milleruk/adguard-filter-list">Source code and issues ↗</a></div></div></footer>
 <script src="app.js"></script>
 </body>
 </html>
