@@ -59,10 +59,16 @@ with sync_playwright() as p:
         assert f"{len(status['profiles'])} profiles" in page.inner_text("#stats")
     assert page.is_visible("#preview") != status["live"]
     assert page.is_visible("#beta") == (status["live"] and not status["migrated"])
-    page.click("#theme-toggle")
     assert page.locator("html").get_attribute("data-theme") == "dark"
+    assert page.get_attribute("#theme-toggle", "aria-label") == "Switch to light mode"
     page.click("#theme-toggle")
     assert page.locator("html").get_attribute("data-theme") == "light"
+    assert page.get_attribute("#theme-toggle", "aria-pressed") == "false"
+    page.reload()
+    page.wait_for_selector("#links li")
+    assert page.locator("html").get_attribute("data-theme") == "light", "theme preference was not retained"
+    page.click("#theme-toggle")
+    assert page.locator("html").get_attribute("data-theme") == "dark"
     assert not errors and not outside, (errors, outside)
     # Bad news must be shown.
     bad = json.loads(json.dumps(status))
