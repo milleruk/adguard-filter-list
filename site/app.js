@@ -25,14 +25,20 @@
     return [...out].map(([h,t]) => t.length ? `${h}: ${t.join(", ")}` : h).join("; ");
   };
   const toggle = $("#theme-toggle");
-  toggle.addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme !== "dark";
+  function applyTheme(dark) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     toggle.firstElementChild.textContent = dark ? "☀" : "☾";
     toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     toggle.setAttribute("aria-pressed", String(dark));
+  }
+  let prefersDark = true;
+  try { prefersDark = localStorage.getItem("millerdns-theme") !== "light"; } catch { /* Storage may be unavailable. */ }
+  applyTheme(prefersDark);
+  toggle.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    applyTheme(dark);
+    try { localStorage.setItem("millerdns-theme", dark ? "dark" : "light"); } catch { /* Still works without storage. */ }
   });
-  toggle.setAttribute("aria-pressed", "false");
 
   async function copy(text, done) {
     let success = true;

@@ -65,9 +65,14 @@ with sync_playwright() as p:
         assert not page.is_visible("#beta")
         hrefs = [a.get_attribute("href") for a in page.query_selector_all("a:not([aria-disabled=true])")]
         assert not [h for h in hrefs if not h or "filters/" in h or "blocklist?" in h], hrefs
-        page.click("#theme-toggle")
         assert page.locator("html").get_attribute("data-theme") == "dark"
         page.click("#theme-toggle")
+        assert page.locator("html").get_attribute("data-theme") == "light"
+        page.reload()
+        page.wait_for_selector("#links li")
+        assert page.locator("html").get_attribute("data-theme") == "light"
+        page.click("#theme-toggle")
+        assert page.locator("html").get_attribute("data-theme") == "dark"
         assert not problems, problems
         if shots:
             page.reload()
