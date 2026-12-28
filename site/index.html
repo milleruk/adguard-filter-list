@@ -22,15 +22,15 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-content">
       <p id="preview" class="notice"><span class="status-dot" aria-hidden="true"></span><strong>Public preview</strong><span class="notice-detail">Planned URLs are visible; subscriptions open at launch.</span></p>
-      <p id="beta" class="notice" hidden><span class="status-dot" aria-hidden="true"></span><strong>Public beta</strong><span class="notice-detail">All 14 filters are available. Automated checks pass; real-device testing continues. Existing subscribers are unaffected.</span></p>
+      <p id="beta" class="notice" hidden><span class="status-dot" aria-hidden="true"></span><strong>Public beta</strong><span class="notice-detail">All 14 subscriptions are available. Real-device testing continues; existing subscribers are unaffected.</span></p>
       <h1 id="hero-title">DNS filtering.<br><span>Your network, your rules.</span></h1>
       <p class="lead">Free, configurable blocklists for AdGuard Home. Reduce ads, trackers and malicious domains across devices that use your home DNS.</p>
-      <div class="hero-actions"><a class="button primary" href="#choose">Configure your protection <span aria-hidden="true">→</span></a><a class="button secondary" href="#catalogue">Explore filter lists</a></div>
+      <div class="hero-actions"><button type="button" id="wizard-start" class="button primary" disabled>Find my setup <span aria-hidden="true">→</span></button><a class="button secondary" href="#choose">Configure manually</a></div>
       <p class="hero-note">Open source · No account required · Independently maintained</p>
     </div>
     <aside class="validation" aria-labelledby="validation-title">
       <div class="validation-heading"><span class="validation-icon" aria-hidden="true">✓</span><div><h2 id="validation-title">Build assurance</h2><p id="build">Loading validation snapshot…</p></div></div>
-      <div class="metrics"><div><span class="metric-value" id="metric-profiles">—</span><span class="metric-label">Filter profiles</span></div><div><span class="metric-value" id="metric-hosts">—</span><span class="metric-label">Tested hostnames</span></div></div>
+      <div class="metrics"><div><span class="metric-value" id="metric-profiles">—</span><span class="metric-label">Filter lists</span></div><div><span class="metric-value" id="metric-hosts">—</span><span class="metric-label">Tested hostnames</span></div><div><span class="metric-value" id="metric-sources">—</span><span class="metric-label">Upstream sources</span></div><div><span class="metric-value metric-daily">Daily</span><span class="metric-label">Build schedule</span></div></div>
       <div class="validation-footer"><span class="status-dot" aria-hidden="true"></span><span id="metric-note">Validation data, not a live release.</span></div>
     </aside>
   </section>
@@ -39,17 +39,21 @@
     <div class="section-heading"><div><h2 id="builder-title">Build your filter setup</h2><p>Choose one main list, then add optional protection for your needs.</p></div></div>
     <form id="choose" class="picker" aria-label="Choose your lists">
       <div class="choices">
+        <section class="quick-start" aria-labelledby="quick-title"><div class="quick-heading"><div><h3 id="quick-title">Quick start</h3><p>Pick a recommended combination, then customise it.</p></div><button type="button" class="button secondary compact" id="import-setup">Import setup</button></div><div class="preset-grid" id="quick-presets"></div></section>
         <fieldset class="mains"><legend>Protection level</legend><p class="field-help">Start with Standard if you want the least disruption.</p><div id="mains"></div></fieldset>
-        <fieldset class="extras"><legend>Optional protection</legend><p class="field-help">Combine add-ons with any main profile. Bundles automatically include their component lists.</p><div id="extras"></div></fieldset>
+        <fieldset class="extras"><legend>Optional protection</legend><p class="field-help">Combine add-ons with any main profile. Bundles automatically include their component lists.</p><label class="vh" for="extra-search">Search add-ons</label><input type="search" id="extra-search" class="search-input" placeholder="Search add-ons"><div id="extras"></div><p id="no-extras" hidden>No matching add-ons.</p></fieldset>
       </div>
-      <aside class="result" aria-labelledby="yours">
-        <div class="result-head"><h2 id="yours">Your setup</h2><span class="selection-tag">Selection</span></div>
-        <div id="total" class="total" aria-live="polite"></div>
+      <aside class="result" id="your-setup" aria-labelledby="yours">
+        <div class="result-head"><h2 id="yours">Your setup</h2><button type="button" id="reset-setup" class="text-button">Reset</button></div>
+        <div id="total" class="total" aria-live="polite"></div><div class="selection-metrics" aria-hidden="true"><div><strong id="count-lists">—</strong><span>Lists</span></div><div><strong id="count-rules">—</strong><span>Rules (sum)</span></div><div><strong id="count-size">—</strong><span>Downloads</span></div></div>
         <p class="result-caption" id="total-note">Summed rules; overlapping rules are possible.</p>
         <ul id="links"></ul>
         <button class="button primary" type="button" id="copy-all" disabled>Available at launch</button>
+        <button class="button secondary review-button" type="button" id="review-setup">Review &amp; install →</button>
+        <div class="setup-actions"><button class="button secondary compact" type="button" id="download-urls" disabled>Download URLs</button><button class="button secondary compact" type="button" id="share-setup">Share / QR code</button><button class="button secondary compact" type="button" id="save-setup">Save on device</button><button class="button secondary compact" type="button" id="load-setup" disabled>Load saved</button></div>
+        <div id="setup-warnings" class="setup-warnings" hidden></div>
         <p id="said" class="said" role="status"></p>
-        <p class="summary-foot">Your selection is local to this page and is not saved or sent anywhere.</p>
+        <p class="summary-foot">Saved setups stay on this device. Shared links contain only your selected filter IDs.</p>
       </aside>
     </form>
   </section>
@@ -67,9 +71,7 @@
       <li><span class="step-num">4</span><div><strong>Switch on filtering</strong><p>Under Settings → General, confirm Filter requests is enabled.</p></div></li>
     </ol>
     <div class="info-box"><strong>AdGuard Home manages updates automatically.</strong> Start with one primary level; use add-ons only where needed.</div>
-    <div class="subsection"><h3>Recommended configurations</h3><div class="preset-grid">
-      <div><h4>Most homes</h4><p>Standard + Shield</p></div><div><h4>Family filtering</h4><p>Standard + Shield + Family; consider Bypass if appropriate.</p></div><div><h4>Smart devices</h4><p>Standard + Shield + IoT</p></div><div><h4>Advanced privacy</h4><p>Pro or Ultimate + Shield</p></div>
-    </div></div>
+    <p class="setup-return"><a class="button secondary" href="#choose">Return to your configuration</a></p>
   </section>
   <section id="methodology" class="section-block">
     <div class="section-heading"><div><h2>Trust starts with transparency</h2><p>Understand how MillerDNS builds, validates and maintains its filters.</p></div></div>
@@ -93,9 +95,11 @@
     <details class="disclosure"><summary>Will DNS filtering block every ad?</summary><p>No. DNS filtering works on requests to blocked domain names; it cannot see inside apps or distinguish every ad served from a first-party domain. Devices must use your configured DNS server.</p></details>
     <details class="disclosure"><summary>What if a site stops working?</summary><ol><li>Open Query log in AdGuard Home and filter for blocked requests.</li><li>Try the affected service again and identify the domain blocked at that moment.</li><li>Test a narrow unblock to confirm the cause.</li><li>Share only the affected domain and service in a false-positive report, not your full query log.</li></ol><p><a id="report" class="button secondary" aria-disabled="true">Reporting opens at launch</a></p></details>
     <details class="disclosure"><summary>Can the Family and Bypass lists stop everything?</summary><p>Family is a helpful layer alongside device-level parental controls, not a guarantee. Bypass blocks known VPN, proxy and encrypted DNS endpoints; it cannot prevent all circumvention. Leave it off if anyone needs such services, including for work.</p></details>
-    <details class="disclosure"><summary>Is my configuration private?</summary><p>The rules and code are public. This website has no analytics or tracking cookies. GitHub hosts it and can see your IP address when you visit. Selection stays on this page.</p></details>
+    <details class="disclosure"><summary>Is my configuration private?</summary><p>The rules and code are public. This website has no analytics or tracking cookies. GitHub hosts it and can see your IP address when you visit. Selections stay in your browser. Saving writes only to local storage; sharing uses a URL fragment containing filter IDs, not your DNS settings or query history.</p></details>
   </section>
 </main>
+<div id="mobile-setup" class="mobile-setup" hidden><div><strong id="mobile-count"></strong><span id="mobile-rules"></span></div><a href="#your-setup" class="button primary">Your setup →</a></div>
+<dialog id="setup-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="button secondary compact" type="button" id="dialog-close" aria-label="Close dialog">✕</button></div><div id="dialog-body"></div><p id="dialog-status" class="said" role="status"></p></dialog>
 <footer class="site-footer"><div class="footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span><span>Miller<span>DNS</span></span></a><div><p>Free, open-source DNS filtering. GPL-3.0. Independent and not affiliated with AdGuard.</p><a id="repo" href="https://github.com/milleruk/adguard-filter-list">Source code and issues ↗</a></div></div></footer>
 <script src="app.js"></script>
 </body>
