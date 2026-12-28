@@ -55,6 +55,12 @@ with sync_playwright() as p:
                 box.check()
         buttons = page.query_selector_all("#copy-all, .copy-button")
         assert len(buttons) > 14 and all(b.is_disabled() for b in buttons), "a subscription button works"
+        assert page.is_disabled("#download-urls")
+        page.click("#review-setup")
+        assert page.locator("#setup-dialog .copy-button").count() > 0
+        assert all(b.is_disabled() for b in page.query_selector_all("#setup-dialog .copy-button"))
+        assert not page.query_selector_all("#setup-dialog a.subscription-url")
+        page.click("#dialog-close")
         assert len(page.query_selector_all("#lists tbody tr")) == 14
         assert len(page.query_selector_all("#lists .planned-endpoint")) == 14
         for profile in status["profiles"]:
