@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import build, config, fetch, publish, site, validate
+from . import build, config, fetch, intelligence, publish, site, validate
 
 
 def do_build(a, sources, profiles):
@@ -75,6 +75,7 @@ def main(argv=None):
         fetch.promote(a.state)
         if a.site:
             fetch.save_published(a.state, a.site)
+            intelligence.remember(a.state, a.site)
         print("candidate set recorded as last known good")
     elif a.cmd == "site":
         try:
@@ -96,3 +97,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -8,13 +8,14 @@
 <meta name="description" content="Free, configurable DNS filter lists for AdGuard Home. Build a protection profile for your home network.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230D8075'/%3E%3Cpath d='M16 6l9 4v7c0 5-4 8-9 10-5-2-9-5-9-10v-7z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m11 16 3 3 7-7' stroke='white' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="intelligence.css">
 </head>
 <body>
 <a class="skip" href="#choose">Skip to your filter setup</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span><span>Miller<span>DNS</span></span></a>
-    <nav aria-label="Main navigation"><a href="#choose">Configure</a><a href="#catalogue">Filter lists</a><a href="#methodology">Transparency</a><a href="#setup">Setup guide</a></nav>
+    <nav aria-label="Main navigation"><a href="#choose">Configure</a><a href="#catalogue">Filter lists</a><a href="#tools">DNS tools</a><a href="#methodology">Transparency</a><a href="#setup">Setup guide</a></nav>
     <div class="header-actions"><a class="github" href="https://github.com/milleruk/adguard-filter-list">GitHub <span aria-hidden="true">↗</span></a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true" title="Switch colour theme"><span aria-hidden="true">☀</span></button></div>
   </div>
 </header>
@@ -25,7 +26,7 @@
       <p id="beta" class="notice" hidden><span class="status-dot" aria-hidden="true"></span><strong>Ready to use</strong><span class="notice-detail">All 14 subscriptions are available. Existing subscribers are unaffected.</span></p>
       <h1 id="hero-title">DNS filtering.<br><span>Your network, your rules.</span></h1>
       <p class="lead">Free, configurable blocklists for AdGuard Home. Reduce ads, trackers and malicious domains across devices that use your home DNS.</p>
-      <div class="hero-actions"><button type="button" id="wizard-start" class="button primary" disabled>Find my setup <span aria-hidden="true">→</span></button><a class="button secondary" href="#choose">Configure manually</a></div>
+      <div class="hero-actions"><button type="button" id="wizard-start" class="button primary" disabled>Find my setup <span aria-hidden="true">→</span></button><a class="button secondary" href="#choose">Configure manually</a><a class="button secondary" href="#tools">DNS tools</a></div>
       <p class="hero-note">Open source · No account required · Independently maintained</p>
     </div>
     <aside class="validation" aria-labelledby="validation-title">
@@ -61,6 +62,33 @@
     <div class="section-heading"><div><h2>Explore all filters</h2><p id="tested" class="tested">Loading validation snapshot…</p></div></div>
     <div class="table-card scroll" tabindex="0" role="region" aria-label="Filter catalogue"><table id="lists">
       <thead><tr><th scope="col">Filter</th><th scope="col" class="n">Rules</th><th scope="col" class="n">Size</th><th scope="col" id="source-heading">Source lists</th><th scope="col"><span class="vh">Subscription</span></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="tools" class="section-block intel-section" aria-labelledby="tools-title">
+    <div class="section-heading"><div><h2 id="tools-title">DNS intelligence</h2><p>Inspect the published lists, test your configuration and understand every build. Free, no account, no query logging.</p></div></div>
+    <p class="intel-status" id="intel-status" role="status">Loading intelligence snapshot…</p>
+    <div class="intel-grid">
+      <article class="intel-card" id="domain-lookup">
+        <h3>Domain lookup</h3><p>Find matching rules and exceptions across all 14 profiles, including your selected setup.</p>
+        <form id="lookup-form" class="intel-form"><label for="lookup-domain">Domain or hostname</label><div class="intel-input-row"><input id="lookup-domain" class="search-input" placeholder="e.g. pagead.l.doubleclick.net" maxlength="253" autocomplete="off" autocapitalize="off" spellcheck="false" required><button type="submit" class="button primary" id="lookup-button" disabled>Look up</button></div></form>
+        <p class="intel-meta">Your domain stays on this device. The shared rule index is downloaded on demand.</p>
+        <div id="lookup-result" class="intel-result" aria-live="polite"></div>
+      </article>
+      <article class="intel-card" id="protection-test">
+        <h3>Protection test</h3><p>Check your selected filters against a small, fixed sample of ad, tracking, telemetry and essential-service hostnames.</p>
+        <button type="button" class="button primary" id="coverage-button" disabled>Test selected lists</button>
+        <p class="intel-meta">Simulates supported DNS A-query rules; does not contact test domains or test your device's live DNS connection.</p>
+        <div id="coverage-result" class="intel-result" aria-live="polite"></div>
+        <details class="intel-details"><summary>Check your actual DNS connection</summary><p>Run these read-only commands on a device using your DNS server, then inspect its query log. A blocked response depends on your resolver's blocking mode.</p><pre id="dns-commands">nslookup pagead.l.doubleclick.net
+nslookup c.amazon-adsystem.com
+nslookup example.com</pre><button type="button" class="button secondary compact" id="copy-dns">Copy commands</button><p id="dns-copy-status" role="status"></p><p>Compare the first two queries with your lookup results; the last is a connectivity control.</p></details>
+      </article>
+    </div>
+    <article class="intel-card intel-dashboard" id="filter-intelligence">
+      <div class="intel-heading"><div><h3>Filter intelligence</h3><p>Exact rule counts across the published subscription files — independent of the configuration you choose.</p></div><a href="#methodology" class="button secondary compact">Source health</a></div>
+      <div id="intel-metrics" class="intel-metrics"></div>
+      <div id="intel-comparison"></div>
+      <div id="intel-history"></div>
+    </article>
   </section>
   <section id="setup" class="section-block">
     <div class="section-heading"><div><h2>Get started with AdGuard Home</h2><p id="setup-intro">Choose your profile to find the subscription addresses for your installation.</p></div></div>
@@ -102,5 +130,6 @@
 <dialog id="setup-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="button secondary compact" type="button" id="dialog-close" aria-label="Close dialog">✕</button></div><div id="dialog-body"></div><p id="dialog-status" class="said" role="status"></p></dialog>
 <footer class="site-footer"><div class="footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span><span>Miller<span>DNS</span></span></a><div><p>Free, open-source DNS filtering. GPL-3.0. Independent and not affiliated with AdGuard.</p><a id="repo" href="https://github.com/milleruk/adguard-filter-list">Source code and issues ↗</a></div></div></footer>
 <script src="app.js"></script>
+<script src="intelligence.js"></script>
 </body>
 </html>
