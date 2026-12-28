@@ -5,7 +5,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import config, fetch, validate
+from . import config, fetch, intelligence, validate
 
 
 class SiteError(Exception):
@@ -55,7 +55,7 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
     shutil.copytree(root / "site", tmp)
     for page in tmp.glob("*.html"):
         text = keep_only(page.read_text(encoding="utf-8"), "preview" if preview else "live")
-        for asset in ("style.css", "app.js"):  # a new version gets a new address, so browsers never mix old and new
+        for asset in ("style.css", "app.js", "intelligence.css", "intelligence.js"):  # a new version gets a new address, so browsers never mix old and new
             if (tmp / asset).is_file():
                 mark = hashlib.sha256((tmp / asset).read_bytes()).hexdigest()[:10]
                 text = text.replace(f'{asset}"', f'{asset}?v={mark}"')
@@ -98,6 +98,8 @@ def assemble(sources, profiles, root, state, dist, out, run_url="", commit="", n
         sources=[dict(id=sid, name=s["name"], homepage=s["homepage"], licence=s["licence"], role=s["role"],
                       status=health[sid]["status"], problem=health[sid].get("error"), rules=stats["sources"][sid]["rules"],
                       updated=stats["sources"][sid]["upstream_modified"]) for sid, s in sources.items()])
+    if live:
+        status["intelligence"] = intelligence.assemble(tmp, state, listed, status["checked"])
     if preview:
         del status["legacy_url"], status["migrated"]
         status["note"] = "Validation results from a test build. Not live figures. No list is available yet."

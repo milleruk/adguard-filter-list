@@ -12,7 +12,7 @@ from agh_compat import serve  # noqa: E402
 
 site = Path(sys.argv[1])
 shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-allowed = {"index.html", "404.html", "app.js", "style.css", "status.json", ".nojekyll", "CNAME", "fonts/LICENSES.txt",
+allowed = {"index.html", "404.html", "app.js", "style.css", "intelligence.js", "intelligence.css", "status.json", ".nojekyll", "CNAME", "fonts/LICENSES.txt",
            "fonts/atkinson-400.woff2", "fonts/atkinson-700.woff2", "fonts/bricolage.woff2"}
 files = {str(f.relative_to(site)) for f in site.rglob("*") if f.is_file() and ".git" not in f.relative_to(site).parts}
 assert files <= allowed, f"unexpected files: {files - allowed}"
@@ -25,11 +25,12 @@ for name in files:
             assert "/filters/" not in text, f"list address in {name}"
         assert "filters/SHA" not in text, f"checksum address in {name}"
         assert "blob/main/blocklist" not in text, f"original list address in {name}"
-for asset in ("style.css", "app.js"):
+for asset in ("style.css", "app.js", "intelligence.css", "intelligence.js"):
     mark = hashlib.sha256((site / asset).read_bytes()).hexdigest()[:10]
     assert f'{asset}?v={mark}"' in (site / "index.html").read_text(), f"{asset} has no version, so browsers may show an old copy"
 status = json.loads((site / "status.json").read_text())
 assert status["preview"] and not status["live"] and "Not live" in status["note"]
+assert "intelligence" not in status
 assert len(status["profiles"]) == 14 and not any({"url", "sha256"} & set(p) for p in status["profiles"])
 
 url = serve(site) + "/"
@@ -56,6 +57,7 @@ with sync_playwright() as p:
         buttons = page.query_selector_all("#copy-all, .copy-button")
         assert len(buttons) > 14 and all(b.is_disabled() for b in buttons), "a subscription button works"
         assert page.is_disabled("#download-urls")
+        assert page.is_disabled("#lookup-button") and page.is_disabled("#coverage-button")
         page.click("#review-setup")
         assert page.locator("#setup-dialog .copy-button").count() > 0
         assert all(b.is_disabled() for b in page.query_selector_all("#setup-dialog .copy-button"))
