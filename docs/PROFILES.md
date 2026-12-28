@@ -29,6 +29,8 @@ Each list has its own address: `https://dns.miller.host/filters/<id>.txt`. **Not
 
 - **Ultimate** blocks some Facebook app hosts (`b-graph`, `web.facebook.com`), Instagram's `graph` host, Stripe error
   reporting and IP lookup services. Facebook sign-in is allowed.
+  Reviewed ad/attribution and affiliate exceptions are suppressed in Ultimate; sponsored search,
+  referral/deep links and some ad-supported video playback may fail. See [the beta hotfix](ULTIMATE-BETA-HOTFIX.md).
 - **Regional** is broad: some hosts it blocks are ordinary analytics and link services. The main lists' exceptions still win.
 - **Adult** still includes some dating sites that its source classes as adult and the dating list does not know.
 - **Bypass** cannot stop a VPN that connects by IP address.

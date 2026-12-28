@@ -9,7 +9,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from pipeline import build, config, fetch, publish, site, validate
+from pipeline import build, config, fetch, publish, rules, site, validate
 
 NOW = datetime(2027, 1, 10, tzinfo=timezone.utc)
 ON = {"V2_PUBLISH_ENABLED": "true"}
@@ -339,6 +339,60 @@ class RealConfig(unittest.TestCase):
         sources, profiles = config.load()
         self.assertEqual([p for p in profiles if profiles[p].get("required")], ["standard"])
         self.assertEqual(sources["oisd-big"]["role"], "reference")
+
+    def test_ultimate_beta_denials_are_scoped_and_guarded(self):
+        _, profiles = config.load()
+        root = config.ROOT
+        denial_file = "rules/exceptions-denied-ultimate.txt"
+        fixture = "tests/fixtures/block/ultimate-beta.txt"
+        denied = set(build.read_rules(root, [denial_file]))
+        hosts = {rules.exception_host(e) for e in denied}
+        self.assertNotIn(None, hosts)
+        self.assertEqual(hosts, set(validate.read_fixture(root / fixture)))
+        self.assertEqual(len(hosts), len(denied))
+        self.assertIn("pagead.l.doubleclick.net", hosts)
+        self.assertNotIn("graph.facebook.com", hosts)
+        self.assertNotIn("connect.facebook.net", hosts)
+        protected = set(build.read_rules(root, ["rules/allow-banking.txt", "rules/allow-ultimate.txt"]))
+        self.assertFalse(hosts & {rules.exception_host(e) for e in protected})
+        for pid, profile in profiles.items():
+            self.assertEqual(denial_file in profile.get("denied_exception_files", []), pid == "ultimate")
+            self.assertEqual(fixture in profile.get("must_block", []), pid == "ultimate")
+
+        # Simulate the upstream collision: each selected exception would permit
+        # a domain deliberately blocked by HaGeZi. Only Ultimate removes it.
+        # Include the approved functional exceptions even when their hosts are blocked.
+        protected_hosts = {rules.exception_host(e) for e in protected}
+        upstream = rules.Parsed(exceptions=denied)
+        hagezi = rules.Parsed(domains=hosts | protected_hosts)
+        for pid in ("standard", "pro", "ultimate"):
+            profile = profiles[pid]
+            parsed = {sid: upstream if sid == "adguard-dns" else hagezi for sid in profile["sources"]}
+            (exc, pat, dom), detail = build.compose(profile, parsed, root)
+            matcher = rules.Matcher(dom, pat, exc)
+            self.assertEqual(denied & set(exc), set() if pid == "ultimate" else denied)
+            self.assertEqual({d["rule"] for d in detail["dropped_exceptions"]} & denied,
+                             denied if pid == "ultimate" else set())
+            for host in hosts:
+                self.assertEqual(matcher.match(host)[0], "block" if pid == "ultimate" else "allow", (pid, host))
+            for rule in build.read_rules(root, profile["allow_files"]):
+                self.assertEqual(matcher.match(rules.exception_host(rule))[0], "allow", (pid, rule))
+
+    def test_ultimate_beta_gate_refuses_missing_or_new_exception(self):
+        _, profiles = config.load()
+        root = config.ROOT
+        profile = dict(profiles["ultimate"], min_rules=0, min_exceptions=0,
+                       must_allow=[], must_block=["tests/fixtures/block/ultimate-beta.txt"])
+        hosts = set(validate.read_fixture(root / profile["must_block"][0]))
+        health = {sid: {"status": "fresh"} for sid in profile["sources"]}
+        stats = dict(complete=True, rules=len(hosts), bytes=1000)
+        self.assertFalse(validate.validate_profile(profile, stats, ([], [], hosts), health, root)[0])
+        # Prevent future source drift from silently undoing the fix, even if
+        # upstream spells the exception differently from the exact denial.
+        for exc, domains in [(["@@||pagead.l.doubleclick.net^"], hosts),
+                             ([], hosts - {"pagead.l.doubleclick.net"})]:
+            errors, _ = validate.validate_profile(profile, stats, (exc, [], domains), health, root)
+            self.assertIn("ultimate-beta: does not block pagead.l.doubleclick.net", errors)
 
     def test_unaccepted_licence_is_refused(self):
         sources, profiles = config.load()
