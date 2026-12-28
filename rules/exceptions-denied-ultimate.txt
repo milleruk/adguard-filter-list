@@ -1,0 +1,37 @@
+# Ultimate only: remove reviewed upstream exceptions that override an existing block.
+# Exact upstream rules, not blanket parent-domain overrides. See docs/ULTIMATE-BETA-HOTFIX.md.
+@@||pagead.l.doubleclick.net^| # Google ad serving; confirmed Allowed in beta query log
+@@|www3.doubleclick.net^| # Google ad network / click tracking
+@@||a.adwolf.ru^| # Ad network
+@@||aax-fe.amazon.co.jp^| # Amazon advertising endpoint
+@@||api.ads.tvb.com^ # TVB advertising API
+@@||img.ads.tvb.com^ # TVB ad images
+@@||res.ads.nicovideo.jp^| # Video ad resources
+@@||79423.analytics.edgekey.net^| # Analytics endpoint
+@@||ma135-r.analytics.edgekey.net^| # Analytics endpoint
+@@||analytics.amplitude.com^| # Product analytics
+@@||app.adjust.com^| # Mobile attribution; may affect referral/deep links
+@@||app.appsflyer.com^| # Mobile attribution; may affect referral/deep links
+@@||ap01.records.in.treasuredata.com^| # Customer data event collection
+@@||ac.ebis.ne.jp^| # Advertising attribution
+@@||daikoku.ebis.ne.jp^| # Advertising attribution
+@@||action.metaffiliation.com^| # Affiliate network conversion tracking
+@@||afi-b.com^| # Affiliate advertising network
+@@||awin1.com^| # Affiliate links; intentional stricter tier trade-off
+@@||cj.dotomi.com^| # Affiliate/conversion tracking
+@@||click.cptrack.de^| # Click tracking
+@@||hb.afl.rakuten.co.jp^| # Affiliate tracking
+@@||px.a8.net^| # Affiliate tracking
+@@||redir.tradedoubler.com^| # Affiliate redirect
+@@||vcentry2.valuecommerce.ne.jp^| # Affiliate tracking
+@@||vcentry3.valuecommerce.ne.jp^| # Affiliate tracking
+@@||track.rutarget.ru^| # Advertising tracking
+@@||track.webgains.com^| # Affiliate tracking
+@@||www.googleadservices.com^| # Sponsored search redirects; shopping ad clicks may fail
+@@||www.jdoqocy.com^| # Affiliate redirect
+@@||log.mmstat.com^| # Analytics collection
+@@||sbs.demdex.net^| # Adobe audience/advertising tracking
+@@||js.monitor.azure.com^| # Client-side monitoring / telemetry
+@@||infra-api.newrelic.com^| # Monitoring / telemetry; not the management console
+@@||www.datadoghq-browser-agent.com^| # Browser monitoring agent
+@@||ssai.aniview.com^| # Server-side video ad insertion; playback may be affected

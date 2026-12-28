@@ -94,7 +94,8 @@
     "rules/block.txt"
    ],
    "denied_exception_files": [
-    "rules/exceptions-denied.txt"
+    "rules/exceptions-denied.txt",
+    "rules/exceptions-denied-ultimate.txt"
    ],
    "must_allow": [
     "tests/fixtures/allow/essential/*.txt",
@@ -103,7 +104,8 @@
    ],
    "must_block": [
     "tests/fixtures/block/ads.txt",
-    "tests/fixtures/block/ultimate.txt"
+    "tests/fixtures/block/ultimate.txt",
+    "tests/fixtures/block/ultimate-beta.txt"
    ]
   },
   {
